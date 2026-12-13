@@ -71,7 +71,7 @@ def test_senha_fraca_e_recusada(senha):
 
 
 def test_senha_parecida_com_o_usuario_e_recusada():
-    usuario = get_user_model()(username="servidor.ficticio")
+    usuario = get_user_model()(identificacao_funcional="servidor.ficticio", nome="Servidor Fictício")
     with pytest.raises(ValidationError):
         validate_password("servidor.ficticio1", user=usuario)
 

@@ -25,7 +25,8 @@ env = environ.Env()
 # Módulos ------------------------------------------------------------------
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    # Área de administração própria: só para o Administrador (TI).
+    "config.apps.AdminDoSistemaConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -92,7 +93,10 @@ SESSION_SAVE_EVERY_REQUEST = True
 # Senha forte: pelo menos 12 caracteres, não pode ser comum, só números
 # nem parecida com os dados do próprio usuário.
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        "OPTIONS": {"user_attributes": ("identificacao_funcional", "nome")},
+    },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
         "OPTIONS": {"min_length": 12},

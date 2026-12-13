@@ -4,8 +4,24 @@
 
 {% block conteudo %}
 <section class="cartao">
-  <h1>Olá, {{ user.get_full_name|default:user.username }}.</h1>
+  <h1>Olá, {{ user.nome }}.</h1>
   <p>Hoje é {% now "DATETIME_FORMAT" %} (horário de Brasília).</p>
+  <dl class="dados">
+    <dt>Perfil</dt>
+    <dd>{{ user.get_perfil_display }}</dd>
+    {% if user.unidade %}
+    <dt>Unidade</dt>
+    <dd>{{ user.unidade.nome }}</dd>
+    <dt>Fase do piloto</dt>
+    <dd>{{ user.unidade.get_fase_display }}</dd>
+    {% else %}
+    <dt>Alcance</dt>
+    <dd>{{ alcance }}</dd>
+    {% endif %}
+  </dl>
+  {% if pode_administrar %}
+  <p><a class="botao" href="{% url 'admin:index' %}">Abrir a área de administração</a></p>
+  {% endif %}
   <p>O sistema está em construção. As funções vão entrar passo a passo, na ordem do requisitos.md.</p>
 </section>
 {% endblock %}

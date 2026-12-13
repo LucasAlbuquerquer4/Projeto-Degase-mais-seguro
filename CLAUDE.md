@@ -62,7 +62,15 @@ Todos os comandos rodam na pasta do projeto, com o ambiente virtual ativado (a "
 - Preparar o banco de desenvolvimento: `python manage.py migrate`
 - Rodar o sistema: `python manage.py runserver` e abrir http://127.0.0.1:8000 no navegador
 - Rodar os testes: `pytest`
-- Recriar os dados fictícios: (ainda não existe; vem num próximo passo)
-- Usuários de teste: (ainda não existem; vêm com o comando de dados fictícios)
+- Recriar os dados fictícios: `python manage.py dados_ficticios`. Apaga tudo do banco de desenvolvimento e cria de novo (seção 13). Recusa-se a rodar em produção. Por enquanto cria unidades, alas, alojamentos, câmeras, ponto cego e usuários (seção 13.1).
+- Usuários de teste (criados pelo comando acima; senha de todos, só de desenvolvimento: `Plantao-Ficticio-2027`):
+  - `admin.ti`: Administrador (TI)
+  - `agente.piloto`, `coordenador.piloto`, `tecnica.piloto`, `direcao.piloto`: Unidade Piloto Fictícia (fase 3)
+  - `central.dimon`: Operador da central (DIMON)
+  - `coosint`: COOSINT
+  - `estatistica`: Estatística e DINT
+  - `agente.u2`, `coordenador.u2`, `direcao.u2`: Unidade Fictícia 2 (fase 2)
+- Criar o primeiro Administrador (TI) num banco novo, sem dados fictícios: `python manage.py createsuperuser`
+- Área de administração (só o Administrador): http://127.0.0.1:8000/administracao/
 
 Configurações por ambiente ficam em `config/settings/`: `desenvolvimento.py` (padrão do `manage.py`), `teste.py` (usado pelo `pytest`) e `producao.py` (padrão do servidor; exige as variáveis do `.env.example`).

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block titulo %}Sem permissão{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Sem permissão</h1>
+  <p>O seu perfil não pode abrir esta tela.</p>
+  <p>Se você precisa desse acesso, fale com a direção da unidade ou com a TI.</p>
+  <p><a href="{% url 'inicio' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}

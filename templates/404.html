@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block titulo %}Página não encontrada{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Página não encontrada</h1>
+  <p>O endereço não existe ou não está ao seu alcance.</p>
+  <p><a href="{% url 'inicio' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}

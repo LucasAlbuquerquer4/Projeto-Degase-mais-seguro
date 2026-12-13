@@ -15,7 +15,7 @@
     {% if user.is_authenticated %}
     <form method="post" action="{% url 'sair' %}" class="form-sair">
       {% csrf_token %}
-      <span class="quem">{{ user.get_full_name|default:user.username }}</span>
+      <span class="quem">{{ user.nome }}</span>
       <button type="submit" class="botao-secundario">Sair</button>
     </form>
     {% endif %}

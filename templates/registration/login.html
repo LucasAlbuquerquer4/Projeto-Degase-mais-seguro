@@ -10,9 +10,9 @@
     {% if form.non_field_errors %}
     <div class="erro" role="alert">{{ form.non_field_errors }}</div>
     {% endif %}
-    <label for="{{ form.username.id_for_label }}">Usuário</label>
+    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
     {{ form.username }}
-    <label for="{{ form.password.id_for_label }}">Senha</label>
+    <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
     {{ form.password }}
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="botao-largo">Entrar</button>

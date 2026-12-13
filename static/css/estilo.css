@@ -165,3 +165,35 @@ button:hover {
   margin: 0;
   padding-left: 1.1rem;
 }
+
+/* Lista de dados (rótulo e valor), como na página inicial. */
+.dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 1rem 0;
+}
+
+.dados dt {
+  font-weight: 600;
+}
+
+.dados dd {
+  margin: 0;
+}
+
+/* Link com cara de botão. */
+a.botao {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  background: var(--cor-principal);
+  border-radius: 0.375rem;
+}
+
+a.botao:hover {
+  background: var(--cor-principal-escura);
+}
