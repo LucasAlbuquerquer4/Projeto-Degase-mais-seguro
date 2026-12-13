@@ -36,7 +36,16 @@ def _todos_os_formularios():
 
 def test_encontra_os_formularios_do_sistema():
     nomes = {classe.__name__ for classe in _todos_os_formularios()}
-    assert {"AbrirPlantaoForm", "InconsistenciaForm", "FiltroDaAuditoria"} <= nomes
+    assert {
+        "AbrirPlantaoForm",
+        "InconsistenciaForm",
+        "ReceberForm",
+        "ConferenciaForm",
+        "PendenciasForm",
+        "AdendoForm",
+        "PassoAtrasadoForm",
+        "FiltroDaAuditoria",
+    } <= nomes
 
 
 def test_todo_texto_livre_mostra_o_aviso():
@@ -50,8 +59,18 @@ def test_todo_texto_livre_mostra_o_aviso():
 
 
 def test_textos_livres_do_plantao_usam_o_campo_com_aviso():
-    from plantao.forms import AbrirPlantaoForm, InconsistenciaForm
+    from plantao import forms as formularios
 
-    for campo in (AbrirPlantaoForm.base_fields["inconsistencia"], InconsistenciaForm.base_fields["texto"]):
+    campos = [
+        formularios.AbrirPlantaoForm.base_fields["inconsistencia"],
+        formularios.InconsistenciaForm.base_fields["texto"],
+        formularios.ReceberForm.base_fields["motivo_sem_passo"],
+        formularios.ReceberForm.base_fields["ressalva"],
+        formularios.ConferenciaForm.base_fields["observacao"],
+        formularios.PendenciasForm.base_fields["texto"],
+        formularios.AdendoForm.base_fields["texto"],
+        formularios.PassoAtrasadoForm.base_fields["observacao"],
+    ]
+    for campo in campos:
         assert getattr(campo, "texto_livre", False)
         assert campo.help_text == AVISO_TEXTO_LIVRE

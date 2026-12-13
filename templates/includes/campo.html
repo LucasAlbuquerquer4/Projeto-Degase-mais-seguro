@@ -2,7 +2,23 @@
 Um campo de formulário: rótulo, ajuda, campo e erros.
 Campo de texto livre mostra o aviso de não escrever dados de adolescente
 em destaque, antes do campo (cadastros/texto_livre.py).
+Campo de escolha (como "Sim" ou "Não") vira um grupo com uma legenda e uma
+opção grande por linha, fácil de tocar no celular.
 {% endcomment %}
+{% if campo.use_fieldset %}
+<fieldset class="campo campo-de-escolha"{% if campo.help_text %} aria-describedby="{{ campo.auto_id }}_helptext"{% endif %}>
+  <legend>{{ campo.label }}</legend>
+  {% if campo.help_text %}<p class="ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+  <div class="opcoes">
+    {% for opcao in campo %}
+    <label class="opcao" for="{{ opcao.id_for_label }}">{{ opcao.tag }} {{ opcao.choice_label }}</label>
+    {% endfor %}
+  </div>
+  {% if campo.errors %}
+  <div class="erro-do-campo" id="{{ campo.auto_id }}_error">{% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}</div>
+  {% endif %}
+</fieldset>
+{% else %}
 <div class="campo">
   <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
   {% if campo.field.texto_livre %}
@@ -16,3 +32,4 @@ em destaque, antes do campo (cadastros/texto_livre.py).
   <div class="erro-do-campo" id="{{ campo.auto_id }}_error">{% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}</div>
   {% endif %}
 </div>
+{% endif %}

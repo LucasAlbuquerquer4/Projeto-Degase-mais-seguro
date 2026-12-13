@@ -1,0 +1,24 @@
+{% comment %}
+Um confere (tópicos 3 e 12): adolescentes por alojamento, agrupados por ala.
+Recebe "confere", já preparado por plantao.consultas.preparar_confere().
+{% endcomment %}
+<table class="tabela-simples">
+  <thead>
+    <tr><th scope="col">Alojamento</th><th scope="col" class="numero">Adolescentes</th></tr>
+  </thead>
+  {% for ala, total, linhas in confere.alas %}
+  <tbody>
+    <tr class="linha-da-ala"><th scope="rowgroup">{{ ala }}</th><td class="numero">{{ total }}</td></tr>
+    {% for linha in linhas %}
+    <tr><th scope="row" class="alojamento">{{ linha.identificacao_do_alojamento }}</th><td class="numero">{{ linha.quantidade }}</td></tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+  <tfoot>
+    {% if confere.momento == "noturno" %}
+    <tr><th scope="row">Nos alojamentos</th><td class="numero">{{ confere.total_nos_alojamentos }}</td></tr>
+    <tr><th scope="row">Em hospital</th><td class="numero">{{ confere.em_hospital }}</td></tr>
+    {% endif %}
+    <tr class="linha-do-total"><th scope="row">Total</th><td class="numero">{{ confere.total }}</td></tr>
+  </tfoot>
+</table>

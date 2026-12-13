@@ -1,0 +1,15 @@
+{% comment %}Conferência de adolescentes (tópico 17). Recebe "conferencia".{% endcomment %}
+<dl class="dados">
+  <dt>Na unidade (conferidos)</dt>
+  <dd>{{ conferencia.na_unidade }}</dd>
+  <dt>Fora da unidade</dt>
+  <dd>{{ conferencia.fora_da_unidade }}</dd>
+  <dt>Quantidade final</dt>
+  <dd><strong>{{ conferencia.total }}</strong></dd>
+  <dt>Integridade física conferida</dt>
+  <dd>{{ conferencia.integridade_conferida|yesno:"Sim,Não" }}</dd>
+</dl>
+{% if conferencia.observacao %}
+<p class="rotulo-do-texto">Observação</p>
+<p class="texto-registrado">{{ conferencia.observacao }}</p>
+{% endif %}

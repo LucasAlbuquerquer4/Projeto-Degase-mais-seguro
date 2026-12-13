@@ -34,6 +34,42 @@ O índice divide a soma dos pesos dos sinais presentes por 48, a soma dos pesos 
 - A equipe técnica não vê o plantão nem a passagem.
 - Ela vê os registros de intercorrência da sua unidade, porque é ela quem inclui, por adendo, os códigos dos internos envolvidos (seção 5.2). Esse acesso entra quando o registro de intercorrências (seção 5) for construído.
 
+### "Recebo" junto com a abertura do plantão (seção 4.2, tópico 17), decidido em 13/12/2026
+
+- O coordenador que chega faz o "recebo" na mesma tela em que abre o seu plantão. Ele lê a passagem, informa o efetivo de agentes, marca "li o Livro de Ocorrências e a passagem anterior", digita a senha e confirma uma vez só. O plantão anterior fecha e o novo abre no mesmo instante.
+- A tela tem um campo opcional "Recebo com ressalva". Se quem chega encontrar uma diferença na conferência, escreve ali. A ressalva vira um aviso de inconsistência para a direção da unidade (POSS, art. 16, II).
+
+### "Passo" esquecido (seção 4.2, tópico 17), decidido em 13/12/2026
+
+- Se o coordenador que sai for embora sem o "passo", o coordenador que chega recebe mesmo assim, escrevendo o motivo. A direção da unidade recebe um aviso.
+- Depois, o coordenador que saiu ainda pode registrar o "passo" como adendo. Esse adendo fica marcado como "atrasado".
+
+### Confirmação com senha e assinatura no Livro (seção 4.2, tópico 17), decidido em 13/12/2026
+
+- No "passo" e no "recebo", cada um confirma no próprio login e digita a senha de novo, como uma assinatura.
+- A assinatura em papel no Livro de Ocorrências continua até o DEGASE decidir, porque o Anexo III do POSS prevê a assinatura de quem passa e de quem recebe. O sistema só guarda a confirmação digital. A tela do "passo", a do "recebo" e a versão para impressão dizem isso com clareza.
+
+### Bloqueio da passagem no "passo" (seção 4.2), decidido em 13/12/2026
+
+- O `requisitos.md` bloqueia a passagem depois do "recebo". Aqui o bloqueio começa já no "passo", para o texto não mudar depois de assinado. Depois do "passo", correção só por adendo, com autor, data e hora.
+- Só quem passou e quem recebeu escrevem adendo.
+- Antes do "passo", o coordenador do plantão pode corrigir a passagem. Cada vez que ele salva, o sistema guarda uma versão nova e mantém as anteriores: nada se perde.
+
+### Passagem presencial e conferência conjunta (seção 4.2, conforme o Protocolo Operacional Padrão do DEGASE), decidido em 13/12/2026
+
+- Pré-preenchimento: o efetivo e o confere matinal vêm do plantão anterior. O coordenador só confere e corrige. O dono do projeto chamou esta regra de seção 4.3, mas o `requisitos.md` do projeto vai só até a seção 4.2.
+- Conferência de adolescentes: o número de adolescentes e "integridade física conferida" (sim ou não), com observação sem nomes.
+- Campo "Pendências e orientações da coordenação", para o plantão seguinte.
+- O "passo" só é liberado com a conferência de adolescentes concluída. No passo 6, a conferência de material passa a ser exigida também.
+
+### Anotações para o passo 6 (seção 4.2), decididas em 13/12/2026
+
+- Tópico 15 (material carga): lista fixa de itens, cadastrada pelo Administrador: rádios, baterias, carregadores, detectores de metal, algemas, chaves de algema, lanternas, cadeados, luminárias de emergência, viaturas, gerador, extintores, mangueiras e chaves da unidade. A quantidade e o estado de cada item vêm do plantão anterior. Diferença gera alerta ao coordenador.
+- Conferência de material: o "passo" só é liberado com ela concluída, além da conferência de adolescentes.
+- Tópico 7 (alteração de plantão): registrar também os atrasos, além das faltas e dos outros itens.
+- Tópico 16 (ocorrências): além da lista automática dos registros centrais, um texto livre "Fatos relevantes do plantão", com o aviso "Não escreva nome, apelido ou dado de adolescente."
+- Versão para impressão: deixar claro que a assinatura em papel no Livro de Ocorrências continua até o DEGASE decidir.
+
 ## Riscos aceitos
 
 Riscos conhecidos que o dono do projeto decidiu aceitar, com o motivo. Cada um deve ser revisto se o motivo deixar de valer.
@@ -82,3 +118,26 @@ Riscos conhecidos que o dono do projeto decidiu aceitar, com o motivo. Cada um d
 - Unidade desativada não abre plantão.
 - A auditoria registra a abertura do plantão, cada inconsistência e cada ciência da direção, sem o texto da inconsistência. Ver o plantão não vai para a auditoria. Pela regra 4 do `CLAUDE.md`, só a consulta de fichas vai.
 - O plantão fictício de hoje (seção 13.1) começa às 7h, no horário de Brasília. Se o comando rodar antes das 7h, o plantão começa na hora em que o comando rodou, para nunca ficar no futuro.
+
+### Passo 5: passagem
+
+- Os plantões de uma unidade formam uma corrente. Só o primeiro é aberto pela tela "Abrir plantão". Daí em diante, cada plantão começa pelo recebo do anterior, e a unidade tem sempre um plantão aberto só: o último da corrente. O banco de dados garante isso.
+- A hora da passagem de um plantão é a hora do recebo, quando o plantão seguinte começa.
+- Nesta etapa entram os tópicos 1 (cabeçalho), 2 (assunção de plantão), 3 (confere matinal), 12 (confere noturno) e 17 (passagem). Os tópicos 4 a 11, 13 a 16 e 18 e a versão para impressão ficam para o passo 6. Até lá, a página do plantão avisa que eles continuam só no Livro de Ocorrências.
+- No tópico 2, o servidor é o coordenador que assumiu o plantão. O cargo vem do cadastro do usuário, que ganhou o campo "cargo". O plantão guarda o cargo do dia: se o cadastro mudar depois, a passagem antiga não muda.
+- Pré-preenchimento: o "efetivo" que vem do plantão anterior foi entendido como o efetivo de adolescentes do tópico 2. Ele vem da conferência de adolescentes da passagem anterior e, sem ela, do efetivo de adolescentes anterior. O efetivo de agentes (previsto e presente) não vem preenchido: cada plantão tem a sua escala de agentes.
+- O confere matinal vem do confere noturno do plantão anterior e, sem ele, do confere matinal anterior. O confere noturno e a conferência de adolescentes começam em branco, porque são contagens novas. Os valores trazidos só valem depois que o coordenador salva. A tela diz de onde eles vieram.
+- O dono do projeto chamou o pré-preenchimento de "seção 4.3", mas o `requisitos.md` vai só até a 4.2. A regra foi registrada aqui.
+- Cada vez que o coordenador salva um tópico, o sistema guarda uma versão nova e mantém as anteriores. A página do plantão mostra a versão mais nova, e as anteriores ficam numa área que se abre com um toque.
+- O confere guarda o nome da ala e do alojamento do dia: se a TI renomear depois, a passagem antiga continua igual. Cada alojamento vai de 0 a 99 adolescentes. O confere matinal não tem o campo de quem está em hospital; o noturno tem.
+- Conferência de adolescentes (tópico 17): quantos estão na unidade e quantos estão fora dela, e se a integridade física foi conferida, sim ou não. Com "não", a observação é obrigatória, para explicar o motivo. A quantidade final de adolescentes do tópico 17 é o total da conferência.
+- Limites de texto: pendências e orientações, até 2.000 caracteres; adendo, até 2.000; observação da conferência, até 1.000; ressalva e motivo de receber sem o passo, até 1.000, como a inconsistência. Todos mostram o aviso "Não escreva nome, apelido ou dado de adolescente."
+- As pendências e orientações aparecem no alto da página do plantão seguinte. Podem ser salvas em branco, numa versão nova, quando não há mais nada pendente.
+- O passo só sai com a conferência de adolescentes feita. Antes disso, a página do plantão mostra o que falta.
+- No passo, só o coordenador do plantão confirma. No recebo, pode ser qualquer coordenador da unidade. Numa dobra, o mesmo coordenador passa e recebe, mas só depois de fazer o passo. Sem o passo, o próprio coordenador do plantão não recebe; outro coordenador recebe a qualquer hora, escrevendo o motivo.
+- Se o passo sair enquanto quem chega preenche o recebo sem ele, o sistema avisa, mostra a situação nova e pede a confirmação de novo, sem perder o que foi digitado (menos a senha).
+- A senha digitada no passo, no recebo e no passo atrasado conta para o bloqueio da entrada, como na tela de entrar. Na 5ª senha errada seguida, a entrada fica bloqueada por 15 minutos e a pessoa sai do sistema: se alguém usava a sessão de outra pessoa, para ali. Durante o bloqueio, nem a senha certa confirma. A senha nunca fica guardada.
+- Adendo: só depois do bloqueio, e só de quem passou ou de quem recebeu. Agente e direção leem os adendos, mas não escrevem.
+- Passo atrasado: só quem saiu sem o passo registra, depois do recebo, uma vez só. A observação é opcional. Ele entra como adendo marcado "Passo atrasado", e a passagem não muda.
+- A auditoria registra cada versão salva, o passo, o recebo, cada adendo, o passo atrasado e cada confirmação recusada, sem o que foi escrito. Ver a passagem não vai para a auditoria.
+- Dados fictícios: entrou o usuário `coordenador2.piloto`, segundo coordenador da Unidade Piloto. Os 3 plantões anteriores têm a passagem confirmada (passo e recebo), com quantidades que batem com as fichas da seção 13.2: hoje, 6 adolescentes na ala A, 7 na B e 5 na C. Os coordenadores se revezam, e o plantão de hoje é do `coordenador.piloto`, com a passagem em branco. Os dados fictícios não geram registros de auditoria, porque ninguém fez nada no sistema.

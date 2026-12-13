@@ -18,23 +18,45 @@
     <dt>Coordenador</dt>
     <dd>{{ plantao.coordenador.nome }} ({{ plantao.coordenador.identificacao_funcional }})</dd>
     <dt>Assunção</dt>
-    <dd>{{ plantao.assumido_em|date:"d/m/Y" }} às {{ plantao.assumido_em|date:"H:i" }}</dd>
+    <dd>{{ plantao.assumido_em|date:"d/m/Y" }} às {{ plantao.assumido_em|date:"H:i" }}{% if plantao.anterior %}, pelo recebo do <a href="{{ plantao.anterior.get_absolute_url }}">plantão de {{ plantao.anterior.assumido_em|date:"d/m/Y" }}</a>{% endif %}{% if plantao.recebido_sem_passo %} <span class="etiqueta etiqueta-pendente">Recebido sem o passo</span>{% endif %}</dd>
     <dt>Escala</dt>
     <dd>{{ plantao.descricao_da_escala }}</dd>
     <dt>Passagem prevista</dt>
     <dd>{{ plantao.passagem_prevista|date:"d/m/Y" }} às {{ plantao.passagem_prevista|date:"H:i" }}</dd>
     <dt>Passagem</dt>
-    <dd>{% if plantao.passado_em %}{{ plantao.passado_em|date:"d/m/Y" }} às {{ plantao.passado_em|date:"H:i" }}{% else %}Ainda não feita{% endif %}</dd>
+    <dd>{% if plantao.passado_em %}{{ plantao.passado_em|date:"d/m/Y" }} às {{ plantao.passado_em|date:"H:i" }}, no recebo{% else %}Ainda não feita{% endif %}</dd>
     <dt>Efetivo de agentes</dt>
     <dd>{{ plantao.efetivo_presente }} presente{{ plantao.efetivo_presente|pluralize }} de {{ plantao.efetivo_previsto }} previsto{{ plantao.efetivo_previsto|pluralize }}</dd>
     <dt>Leitura do Livro de Ocorrências e da passagem anterior</dt>
     <dd>Marcada pelo coordenador em {{ plantao.leu_o_livro_em|date:"d/m/Y" }} às {{ plantao.leu_o_livro_em|date:"H:i" }}</dd>
   </dl>
+
+  {% if pode_preencher and passagem.faltas_para_o_passo %}
+  <div class="falta-para-o-passo">
+    <p><strong>Para liberar o passo, falta:</strong></p>
+    <ul>{% for falta in passagem.faltas_para_o_passo %}<li>{{ falta }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if pode_preencher and not passagem.faltas_para_o_passo or pode_receber or pode_registrar_passo_atrasado %}
+  <p class="botoes">
+    {% if pode_preencher and not passagem.faltas_para_o_passo %}<a class="botao" href="{% url 'plantao:passo' plantao.pk %}">Fazer o passo</a>{% endif %}
+    {% if pode_receber %}<a class="botao" href="{% url 'plantao:receber' plantao.pk %}">Receber o plantão</a>{% endif %}
+    {% if pode_registrar_passo_atrasado %}<a class="botao" href="{% url 'plantao:passo_atrasado' plantao.pk %}">Registrar o passo atrasado</a>{% endif %}
+  </p>
+  {% endif %}
 </section>
+
+{% if pendencias_recebidas %}
+<section class="cartao{% if plantao.aberto %} cartao-aviso{% endif %}" id="pendencias-recebidas" aria-labelledby="titulo-das-pendencias-recebidas">
+  <h2 id="titulo-das-pendencias-recebidas">Pendências e orientações do plantão anterior</h2>
+  <p class="registro-topo"><span>Deixadas por {{ pendencias_recebidas.autor.nome }}, em {{ pendencias_recebidas.salvo_em|date:"d/m/Y" }} às {{ pendencias_recebidas.salvo_em|date:"H:i" }}</span></p>
+  <p class="texto-registrado">{{ pendencias_recebidas.texto }}</p>
+</section>
+{% endif %}
 
 <section class="cartao" id="inconsistencias">
   <h2>Inconsistências encontradas na assunção</h2>
-  <p class="ajuda">POSS, art. 16, II. A direção da unidade recebe um aviso de cada uma, até tomar ciência.</p>
+  <p class="ajuda">POSS, art. 16, II. Inclui o recebo com ressalva e o recebo sem o passo. A direção da unidade recebe um aviso de cada uma, até tomar ciência.</p>
   {% if inconsistencias %}
   <ol class="lista-simples">
     {% for item in inconsistencias %}
@@ -43,6 +65,7 @@
         <strong>Registrada em {{ item.registrada_em|date:"d/m/Y" }} às {{ item.registrada_em|date:"H:i" }}</strong>
         <span>por {{ item.registrada_por.nome }}</span>
       </p>
+      {% if item.tipo != "inconsistencia" %}<p><span class="etiqueta etiqueta-pendente">{{ item.get_tipo_display }}</span></p>{% endif %}
       <p class="texto-registrado">{{ item.texto }}</p>
       {% if item.ciencia %}
       <p><span class="etiqueta etiqueta-ok">Ciência da direção</span> {{ item.ciencia.usuario.nome }}, em {{ item.ciencia.data_hora|date:"d/m/Y" }} às {{ item.ciencia.data_hora|date:"H:i" }}</p>
@@ -71,6 +94,42 @@
   </form>
   {% endif %}
 </section>
+
+{% include "includes/passagem.html" %}
+
+{% if passagem.bloqueada or passagem.adendos %}
+<section class="cartao" id="adendos" aria-labelledby="titulo-dos-adendos">
+  <h2 id="titulo-dos-adendos">Adendos</h2>
+  <p class="ajuda">Depois do bloqueio, a passagem só se corrige por adendo, com autor, data e hora. Só quem passou e quem recebeu escrevem adendo.</p>
+  {% if passagem.adendos %}
+  <ol class="lista-simples">
+    {% for item in passagem.adendos %}
+    <li class="item-da-lista" id="adendo-{{ item.pk }}">
+      <p class="registro-topo">
+        <strong>{{ item.criado_em|date:"d/m/Y" }} às {{ item.criado_em|date:"H:i" }}</strong>
+        <span>por {{ item.autor.nome }}</span>
+      </p>
+      {% if item.atrasado %}
+      <p><span class="etiqueta etiqueta-pendente">Passo atrasado</span> Quem saiu confirmou o passo com a senha depois do recebo.</p>
+      {% endif %}
+      {% if item.texto %}<p class="texto-registrado">{{ item.texto }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>Nenhum adendo.</p>
+  {% endif %}
+
+  {% if form_do_adendo %}
+  <form method="post" action="{% url 'plantao:adendo' plantao.pk %}#adendos" class="form-inconsistencia">
+    {% csrf_token %}
+    <h3>Escrever adendo</h3>
+    {% include "includes/campo.html" with campo=form_do_adendo.texto %}
+    <button type="submit">Registrar adendo</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
 
 <p><a href="{% url 'inicio' %}">Voltar ao início</a></p>
 {% endblock %}

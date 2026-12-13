@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from django.utils import timezone
 
-from plantao.ficticios import criar_plantao_ficticio
+from plantao.ficticios import criar_plantoes_ficticios
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
 
@@ -30,6 +30,16 @@ def relogio(monkeypatch):
 
 
 @pytest.fixture
-def plantao_de_hoje(ficticios, relogio):
-    """O plantão fictício da seção 13.1: aberto hoje às 7h na Unidade Piloto."""
-    return criar_plantao_ficticio(ficticios)
+def plantoes(ficticios, relogio):
+    """
+    Os plantões fictícios da seção 13.1 na Unidade Piloto: os 3 anteriores,
+    com a passagem confirmada, e o de hoje, aberto às 7h com o coordenador
+    da Unidade Piloto.
+    """
+    return criar_plantoes_ficticios(ficticios)
+
+
+@pytest.fixture
+def plantao_de_hoje(plantoes):
+    """O plantão fictício de hoje: aberto às 7h, com a passagem em branco."""
+    return plantoes.hoje

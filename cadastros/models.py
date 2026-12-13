@@ -306,6 +306,13 @@ class Usuario(AbstractBaseUser):
         help_text="Usada para entrar no sistema.",
     )
     nome = models.CharField("nome", max_length=150)
+    cargo = models.CharField(
+        "cargo",
+        max_length=80,
+        blank=True,
+        help_text="Por exemplo: Agente socioeducativo. Aparece na passagem do plantão "
+        "(tópico 2, assunção de plantão).",
+    )
     perfil = models.CharField("perfil", max_length=20, choices=Perfil.choices)
     unidade = models.ForeignKey(
         Unidade,

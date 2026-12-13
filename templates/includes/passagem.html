@@ -1,0 +1,204 @@
+{% comment %}
+A passagem de um plantão, nos tópicos do Anexo III do POSS (seção 4.2).
+Recebe "plantao" e "passagem" (plantao.consultas.montar_passagem). Com
+"pode_preencher", mostra os botões de preencher e corrigir cada tópico.
+{% endcomment %}
+<section class="cartao" id="passagem" aria-labelledby="titulo-da-passagem">
+  <h2 id="titulo-da-passagem">Passagem de plantão</h2>
+  <p>
+    <span class="etiqueta {% if not passagem.recebida %}{% if passagem.passo %}etiqueta-pendente{% else %}etiqueta-andamento{% endif %}{% elif passagem.passo %}etiqueta-ok{% else %}etiqueta-pendente{% endif %}">{{ passagem.situacao }}</span>
+  </p>
+  <p class="ajuda">
+    Cada vez que o coordenador salva um tópico, o sistema guarda uma versão nova e mantém as anteriores.
+    {% if passagem.bloqueada %}A passagem está bloqueada: correção, só por adendo.{% endif %}
+  </p>
+
+  <div class="topico" id="topico-1">
+    <h3>1. Cabeçalho</h3>
+    <dl class="dados">
+      <dt>Unidade</dt>
+      <dd>{{ plantao.unidade.nome }}</dd>
+      <dt>Data</dt>
+      <dd>{{ plantao.assumido_em|date:"d/m/Y" }}</dd>
+    </dl>
+  </div>
+
+  <div class="topico" id="topico-2">
+    <h3>2. Assunção de plantão</h3>
+    <dl class="dados dados-empilhados">
+      <dt>Servidor</dt>
+      <dd>{{ plantao.coordenador.nome }}</dd>
+      <dt>Cargo</dt>
+      <dd>{{ plantao.cargo_do_coordenador|default:"Não informado no cadastro" }}</dd>
+      <dt>Identificação funcional</dt>
+      <dd>{{ plantao.coordenador.identificacao_funcional }}</dd>
+      <dt>Hora</dt>
+      <dd>{{ plantao.assumido_em|date:"H:i" }}</dd>
+    </dl>
+    <h4>Efetivo de adolescentes</h4>
+    {% with parte=passagem.efetivo %}
+    {% if parte.atual %}
+    {% include "includes/efetivo.html" with efetivo=parte.atual %}
+    {% include "includes/versao.html" with versao=parte.atual %}
+    {% else %}
+    <p class="sem-registro">Ainda não preenchido.</p>
+    {% endif %}
+    {% if parte.anteriores %}
+    <details class="versoes">
+      <summary>Versões anteriores ({{ parte.anteriores|length }})</summary>
+      {% for versao in parte.anteriores %}
+      <div class="versao-anterior">
+        {% include "includes/versao.html" %}
+        {% include "includes/efetivo.html" with efetivo=versao %}
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
+    {% if pode_preencher %}
+    <p><a class="botao-claro" href="{% url 'plantao:preencher' plantao.pk 'efetivo' %}">{% if parte.atual %}Corrigir{% else %}Preencher{% endif %} o efetivo de adolescentes</a></p>
+    {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="topico" id="topico-3">
+    <h3>3. Confere matinal</h3>
+    {% with parte=passagem.matinal %}
+    {% if parte.atual %}
+    {% include "includes/confere.html" with confere=parte.atual %}
+    {% include "includes/versao.html" with versao=parte.atual %}
+    {% else %}
+    <p class="sem-registro">Ainda não preenchido.</p>
+    {% endif %}
+    {% if parte.anteriores %}
+    <details class="versoes">
+      <summary>Versões anteriores ({{ parte.anteriores|length }})</summary>
+      {% for versao in parte.anteriores %}
+      <div class="versao-anterior">
+        {% include "includes/versao.html" %}
+        {% include "includes/confere.html" with confere=versao %}
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
+    {% if pode_preencher %}
+    <p><a class="botao-claro" href="{% url 'plantao:preencher' plantao.pk 'confere-matinal' %}">{% if parte.atual %}Corrigir{% else %}Preencher{% endif %} o confere matinal</a></p>
+    {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="topico" id="topico-12">
+    <h3>12. Confere noturno</h3>
+    {% with parte=passagem.noturno %}
+    {% if parte.atual %}
+    {% include "includes/confere.html" with confere=parte.atual %}
+    {% include "includes/versao.html" with versao=parte.atual %}
+    {% else %}
+    <p class="sem-registro">Ainda não preenchido.</p>
+    {% endif %}
+    {% if parte.anteriores %}
+    <details class="versoes">
+      <summary>Versões anteriores ({{ parte.anteriores|length }})</summary>
+      {% for versao in parte.anteriores %}
+      <div class="versao-anterior">
+        {% include "includes/versao.html" %}
+        {% include "includes/confere.html" with confere=versao %}
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
+    {% if pode_preencher %}
+    <p><a class="botao-claro" href="{% url 'plantao:preencher' plantao.pk 'confere-noturno' %}">{% if parte.atual %}Corrigir{% else %}Preencher{% endif %} o confere noturno</a></p>
+    {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="topico" id="topico-17">
+    <h3>17. Passagem</h3>
+
+    <h4>Conferência de adolescentes</h4>
+    <p class="ajuda">Conferência conjunta e presencial de quem passa e de quem recebe (Protocolo Operacional Padrão do DEGASE).</p>
+    {% with parte=passagem.conferencia %}
+    {% if parte.atual %}
+    {% include "includes/conferencia.html" with conferencia=parte.atual %}
+    {% include "includes/versao.html" with versao=parte.atual %}
+    {% else %}
+    <p class="sem-registro">Ainda não feita. O passo só é liberado com ela feita.</p>
+    {% endif %}
+    {% if parte.anteriores %}
+    <details class="versoes">
+      <summary>Versões anteriores ({{ parte.anteriores|length }})</summary>
+      {% for versao in parte.anteriores %}
+      <div class="versao-anterior">
+        {% include "includes/versao.html" %}
+        {% include "includes/conferencia.html" with conferencia=versao %}
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
+    {% if pode_preencher %}
+    <p><a class="botao-claro" href="{% url 'plantao:preencher' plantao.pk 'conferencia' %}">{% if parte.atual %}Corrigir{% else %}Fazer{% endif %} a conferência de adolescentes</a></p>
+    {% endif %}
+    {% endwith %}
+
+    <h4 id="pendencias">Pendências e orientações da coordenação</h4>
+    <p class="ajuda">Para o plantão seguinte.</p>
+    {% with parte=passagem.pendencias %}
+    {% if parte.atual.texto %}
+    <p class="texto-registrado">{{ parte.atual.texto }}</p>
+    {% else %}
+    <p class="sem-registro">Nenhuma.</p>
+    {% endif %}
+    {% if parte.atual %}{% include "includes/versao.html" with versao=parte.atual %}{% endif %}
+    {% if parte.anteriores %}
+    <details class="versoes">
+      <summary>Versões anteriores ({{ parte.anteriores|length }})</summary>
+      {% for versao in parte.anteriores %}
+      <div class="versao-anterior">
+        {% include "includes/versao.html" %}
+        {% if versao.texto %}<p class="texto-registrado">{{ versao.texto }}</p>{% else %}<p class="sem-registro">Em branco.</p>{% endif %}
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
+    {% if pode_preencher %}
+    <p><a class="botao-claro" href="{% url 'plantao:preencher' plantao.pk 'pendencias' %}">{% if parte.atual %}Corrigir as{% else %}Escrever{% endif %} pendências e orientações</a></p>
+    {% endif %}
+    {% endwith %}
+
+    <h4>Passo (quem passa confirma)</h4>
+    {% if passagem.passo %}
+    <p>Confirmado por {{ passagem.passo.coordenador.nome }} em {{ passagem.passo.confirmado_em|date:"d/m/Y" }} às {{ passagem.passo.confirmado_em|date:"H:i" }}.</p>
+    {% elif passagem.passo_atrasado %}
+    <p>Não feito antes do recebo. <span class="etiqueta etiqueta-pendente">Atrasado</span> Registrado depois por {{ passagem.passo_atrasado.autor.nome }} em {{ passagem.passo_atrasado.criado_em|date:"d/m/Y" }} às {{ passagem.passo_atrasado.criado_em|date:"H:i" }}, como adendo.</p>
+    {% elif passagem.recebida %}
+    <p>Não feito: quem saiu foi embora sem o passo.</p>
+    {% else %}
+    <p class="sem-registro">Ainda não feito.</p>
+    {% endif %}
+
+    <h4>Recebo (quem recebe confirma)</h4>
+    {% if passagem.recebida %}
+    <p>Confirmado por {{ passagem.recebimento.coordenador.nome }} em {{ passagem.recebimento.assumido_em|date:"d/m/Y" }} às {{ passagem.recebimento.assumido_em|date:"H:i" }}. <a href="{{ passagem.recebimento.get_absolute_url }}">Ver o plantão de quem recebeu</a></p>
+    {% if passagem.motivo_sem_passo %}
+    <p class="rotulo-do-texto">Recebido sem o passo. Motivo:</p>
+    <p class="texto-registrado">{{ passagem.motivo_sem_passo.texto }}</p>
+    {% endif %}
+    {% if passagem.ressalva %}
+    <p class="rotulo-do-texto">Recebo com ressalva:</p>
+    <p class="texto-registrado">{{ passagem.ressalva.texto }}</p>
+    {% endif %}
+    {% else %}
+    <p class="sem-registro">Aguardando quem chega.</p>
+    {% endif %}
+
+    <h4>Quantidade final de adolescentes</h4>
+    {% if passagem.conferencia.atual %}
+    <p><strong>{{ passagem.conferencia.atual.total }}</strong> (da conferência de adolescentes).</p>
+    {% else %}
+    <p class="sem-registro">Sai da conferência de adolescentes, ainda não feita.</p>
+    {% endif %}
+  </div>
+
+  <p class="nota-dos-topicos">Os tópicos 4 a 11, 13 a 16 e 18 ainda vão entrar no sistema, no próximo passo da construção. Até lá, eles continuam só no Livro de Ocorrências.</p>
+  {% if not sem_aviso_do_livro %}{% include "includes/aviso_do_livro.html" %}{% endif %}
+</section>

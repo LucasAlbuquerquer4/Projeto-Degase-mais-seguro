@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ topico.titulo }}{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>{{ topico.titulo }}</h1>
+  <p>Plantão de {{ plantao.assumido_em|date:"d/m/Y" }}, {{ plantao.unidade.nome }}.</p>
+  <p class="ajuda">{{ topico.explicacao }}</p>
+
+  {% if origem %}
+  <div class="aviso-pre-preenchido" role="note">
+    <p>{{ origem }}</p>
+    <p>Confira com a contagem de agora e corrija o que for preciso. Os números só valem depois que você salvar.</p>
+  </div>
+  {% elif atual %}
+  <div class="aviso-pre-preenchido" role="note">
+    <p>O formulário começa com a versão {{ atual.numero_da_versao }}, salva por {{ atual.autor.nome }} em {{ atual.salvo_em|date:"d/m/Y" }} às {{ atual.salvo_em|date:"H:i" }}. Ao salvar, o sistema guarda uma versão nova e mantém as anteriores.</p>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'plantao:preencher' plantao.pk topico.slug %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="erro" role="alert">{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+
+    {% if topico.tipo == "efetivo" %}
+    <div class="campos-lado-a-lado">
+      {% include "includes/campo.html" with campo=form.na_unidade %}
+      {% include "includes/campo.html" with campo=form.fora_da_unidade %}
+    </div>
+
+    {% elif topico.tipo == "confere" %}
+    <p class="ajuda">Quantos adolescentes há em cada alojamento. Alojamento vazio: 0.</p>
+    {% for ala, campos in form.grupos %}
+    <fieldset class="grupo-de-campos">
+      <legend>{{ ala }}</legend>
+      <div class="campos-lado-a-lado">
+        {% for campo in campos %}{% include "includes/campo.html" %}{% endfor %}
+      </div>
+    </fieldset>
+    {% empty %}
+    <p class="erro">Esta unidade não tem alojamentos cadastrados. Procure a TI.</p>
+    {% endfor %}
+    {% if form.noturno %}
+    {% include "includes/campo.html" with campo=form.em_hospital %}
+    {% endif %}
+
+    {% elif topico.tipo == "conferencia" %}
+    <div class="campos-lado-a-lado">
+      {% include "includes/campo.html" with campo=form.na_unidade %}
+      {% include "includes/campo.html" with campo=form.fora_da_unidade %}
+    </div>
+    {% include "includes/campo.html" with campo=form.integridade_conferida %}
+    {% include "includes/campo.html" with campo=form.observacao %}
+    <p class="ajuda">Se a integridade física não foi conferida, explique o motivo na observação. Para registrar algo encontrado na conferência, descreva sem nomes, só com o alojamento.</p>
+
+    {% else %}
+    {% include "includes/campo.html" with campo=form.texto %}
+    {% endif %}
+
+    <p class="botoes botoes-do-formulario">
+      <button type="submit">Salvar</button>
+      <a class="botao-claro" href="{{ plantao.get_absolute_url }}#{{ topico.ancora }}">Cancelar</a>
+    </p>
+  </form>
+</section>
+{% endblock %}

@@ -87,10 +87,18 @@ class UnidadeForm(forms.ModelForm):
 class UsuarioCriacaoForm(BaseUserCreationForm):
     class Meta:
         model = Usuario
-        fields = ("identificacao_funcional", "nome", "perfil", "unidade")
+        fields = ("identificacao_funcional", "nome", "cargo", "perfil", "unidade")
 
 
 class UsuarioAlteracaoForm(UserChangeForm):
     class Meta:
         model = Usuario
-        fields = ("identificacao_funcional", "password", "nome", "perfil", "unidade", "is_active")
+        fields = (
+            "identificacao_funcional",
+            "password",
+            "nome",
+            "cargo",
+            "perfil",
+            "unidade",
+            "is_active",
+        )

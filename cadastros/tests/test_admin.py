@@ -178,6 +178,25 @@ def test_cadastrar_agente_da_unidade(client, entrar_como, ficticios):
     assert novo.check_password("Plantao-Seguro-2027")
 
 
+def test_administrador_cadastra_e_corrige_o_cargo(client, entrar_como, ficticios):
+    """O cargo aparece na passagem do plantão (tópico 2, assunção de plantão)."""
+    entrar_como("admin.ti")
+    campos = _formulario_de_novo_usuario(
+        client, perfil="coordenador", unidade=str(ficticios.piloto.pk), cargo="Agente socioeducativo"
+    )
+    assert client.post(reverse("admin:cadastros_usuario_add"), campos).status_code == 302
+    novo = Usuario.objects.get(identificacao_funcional="novo.ficticio")
+    assert novo.cargo == "Agente socioeducativo"
+
+    endereco = reverse("admin:cadastros_usuario_change", args=[novo.pk])
+    campos = campos_do_formulario(client.get(endereco))
+    assert campos["cargo"] == "Agente socioeducativo"
+    campos["cargo"] = "Agente socioeducativo (coordenação de plantão)"
+    assert client.post(endereco, campos).status_code == 302
+    novo.refresh_from_db()
+    assert novo.cargo == "Agente socioeducativo (coordenação de plantão)"
+
+
 # Escala do plantão (seção 4.1 e docs/decisoes.md) ---------------------------------
 
 

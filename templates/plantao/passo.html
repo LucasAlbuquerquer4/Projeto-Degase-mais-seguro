@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block titulo %}Fazer o passo{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Fazer o passo</h1>
+  <p>Plantão de {{ plantao.assumido_em|date:"d/m/Y" }}, {{ plantao.unidade.nome }}.</p>
+  <p>O "passo" é a confirmação de quem passa o plantão. Confira a passagem abaixo e, no fim da página, confirme com a sua senha. Depois disso:</p>
+  <ul>
+    <li>a passagem fica bloqueada: correção, só por adendo;</li>
+    <li>o plantão continua aberto até quem chega confirmar o recebo.</li>
+  </ul>
+  <p class="botoes"><a class="botao" href="#confirmar">Ir para a confirmação</a> <a class="botao-claro" href="{{ plantao.get_absolute_url }}">Voltar ao plantão</a></p>
+</section>
+
+{% include "includes/passagem.html" with sem_aviso_do_livro=True %}
+
+<section class="cartao" id="confirmar" aria-labelledby="titulo-da-confirmacao">
+  <h2 id="titulo-da-confirmacao">Confirmar o passo</h2>
+  <form method="post" action="{% url 'plantao:passo' plantao.pk %}#confirmar">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="erro" role="alert">{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+    {% include "includes/campo.html" with campo=form.senha %}
+    {% include "includes/aviso_do_livro.html" %}
+    <button type="submit" class="botao-largo">Confirmar o passo</button>
+  </form>
+</section>
+{% endblock %}

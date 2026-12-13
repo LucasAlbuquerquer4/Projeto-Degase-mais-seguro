@@ -7,7 +7,9 @@ Regras:
   é a mesma nos dois casos, para não dar pista a quem tenta adivinhar;
 - uma entrada certa zera a contagem;
 - tentativas feitas durante o bloqueio são recusadas e não aumentam o prazo;
-- o Administrador (TI) pode desbloquear antes do prazo.
+- o Administrador (TI) pode desbloquear antes do prazo;
+- a mesma contagem vale para a senha digitada como assinatura no "passo" e
+  no "recebo" da passagem (confirmar_com_senha).
 
 A regra de contagem fica numa função pura (contar_senha_errada), testada à
 parte. Toda recusa, bloqueio e desbloqueio vai para a auditoria.
@@ -102,8 +104,12 @@ def recusar_durante_o_bloqueio(request, identificacao):
     )
 
 
-def registrar_senha_errada(request, identificacao):
-    """Conta uma senha errada, bloqueia se for a 5ª seguida e registra na auditoria."""
+def registrar_senha_errada(request, identificacao, *, acao=Acao.ENTRADA_RECUSADA, onde=""):
+    """
+    Conta uma senha errada, bloqueia se for a 5ª seguida e registra na auditoria.
+
+    "onde" completa o motivo na auditoria, por exemplo "ao confirmar o passo".
+    """
     usuario = _usuario_da_identificacao(identificacao)
     with transaction.atomic():
         controle, _ = ControleDeEntrada.objects.select_for_update().get_or_create(
@@ -123,8 +129,10 @@ def registrar_senha_errada(request, identificacao):
         motivo = "Acesso desativado"
     else:
         motivo = "Senha errada"
+    if onde:
+        motivo = f"{motivo} {onde}"
     registrar(
-        Acao.ENTRADA_RECUSADA,
+        acao,
         request=request,
         objeto=usuario,
         detalhe=f"{motivo} ({situacao.falhas_seguidas} de {LIMITE_DE_SENHAS_ERRADAS}).",
@@ -145,6 +153,79 @@ def registrar_entrada_certa(identificacao):
     ControleDeEntrada.objects.filter(chave=chave_da_identificacao(identificacao)).update(
         falhas_seguidas=0, bloqueada_ate=None
     )
+
+
+# Confirmação com senha, como uma assinatura ---------------------------------------
+
+MENSAGEM_SENHA_ERRADA = (
+    "Senha incorreta. Confira e tente de novo. Depois de 5 senhas erradas seguidas, "
+    "a entrada fica bloqueada por 15 minutos."
+)
+
+
+class ConfirmacaoRecusada(Exception):
+    """A senha digitada para confirmar uma ação não foi aceita."""
+
+
+class SenhaErrada(ConfirmacaoRecusada):
+    def __init__(self, falhas_seguidas):
+        self.falhas_seguidas = falhas_seguidas
+        super().__init__(MENSAGEM_SENHA_ERRADA)
+
+
+class EntradaBloqueada(ConfirmacaoRecusada):
+    def __init__(self, bloqueada_ate, *, acabou_de_bloquear):
+        self.bloqueada_ate = bloqueada_ate
+        self.acabou_de_bloquear = acabou_de_bloquear
+        hora = hora_do_bloqueio(bloqueada_ate)
+        if acabou_de_bloquear:
+            mensagem = (
+                f"Senha errada {LIMITE_DE_SENHAS_ERRADAS} vezes seguidas. Por segurança, você saiu "
+                f"do sistema, e a entrada fica bloqueada até {hora}."
+            )
+        else:
+            mensagem = (
+                f"A sua entrada está bloqueada até {hora}, depois de "
+                f"{LIMITE_DE_SENHAS_ERRADAS} senhas erradas seguidas. Até lá, não dá para "
+                "confirmar com a senha. Se precisar antes, procure a TI."
+            )
+        super().__init__(mensagem)
+
+
+def confirmar_com_senha(request, senha, *, para):
+    """
+    Confere a senha de quem está no sistema, como uma assinatura. Usada no
+    "passo" e no "recebo" da passagem (seção 4.2 e docs/decisoes.md).
+
+    - "para" diz o que está sendo confirmado, por exemplo "confirmar o passo".
+    - A senha errada conta para o bloqueio da entrada, como na tela de entrar,
+      e vai para a auditoria. A 5ª seguida bloqueia a entrada por 15 minutos.
+    - Durante o bloqueio, a senha nem é conferida.
+    - A senha certa zera a contagem.
+
+    Recusa com SenhaErrada ou EntradaBloqueada. A senha nunca é guardada.
+    Chame fora de um bloco atômico: a contagem precisa ficar gravada mesmo
+    quando a ação é recusada.
+    """
+    usuario = request.user
+    identificacao = usuario.identificacao_funcional
+    ate = bloqueada_ate(identificacao)
+    if ate is not None:
+        registrar(
+            Acao.CONFIRMACAO_RECUSADA,
+            request=request,
+            objeto=usuario,
+            detalhe=f"Tentativa de {para} durante o bloqueio da entrada.",
+        )
+        raise EntradaBloqueada(ate, acabou_de_bloquear=False)
+    if not usuario.check_password(senha or ""):
+        situacao = registrar_senha_errada(
+            request, identificacao, acao=Acao.CONFIRMACAO_RECUSADA, onde=f"ao {para}"
+        )
+        if situacao.acabou_de_bloquear:
+            raise EntradaBloqueada(situacao.bloqueada_ate, acabou_de_bloquear=True)
+        raise SenhaErrada(situacao.falhas_seguidas)
+    registrar_entrada_certa(identificacao)
 
 
 def desbloquear(request, usuario):

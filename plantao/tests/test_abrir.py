@@ -143,6 +143,7 @@ def test_inconsistencia_longa_demais_e_recusada_e_nada_e_gravado(client, entrar_
 
 
 def test_so_um_plantao_aberto_por_unidade(client, entrar_como, ficticios, plantao_de_hoje):
+    antes = Plantao.objects.filter(unidade=ficticios.piloto).count()
     entrar_como("coordenador.piloto")
     resposta = client.get(ABRIR)
     assert resposta.status_code == 302
@@ -151,8 +152,10 @@ def test_so_um_plantao_aberto_por_unidade(client, entrar_como, ficticios, planta
     resposta = _abrir(client)
     assert resposta.status_code == 302
     assert resposta.url == plantao_de_hoje.get_absolute_url()
-    assert Plantao.objects.filter(unidade=ficticios.piloto).count() == 1
-    assert "Já existe um plantão aberto nesta unidade." in client.get(resposta.url).content.decode()
+    assert Plantao.objects.filter(unidade=ficticios.piloto).count() == antes
+    html = client.get(resposta.url).content.decode()
+    assert "Já existe um plantão aberto nesta unidade." in html
+    assert "receba o plantão aberto" in html
 
 
 def test_plantao_aberto_em_outra_unidade_nao_impede_abrir(client, entrar_como, ficticios, plantao_de_hoje):

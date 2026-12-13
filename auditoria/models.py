@@ -70,6 +70,12 @@ class Acao(models.TextChoices):
     ABERTURA_DE_PLANTAO = "abertura_de_plantao", "Abertura de plantão"
     INCONSISTENCIA = "inconsistencia", "Registro de inconsistência"
     CIENCIA = "ciencia", "Ciência da direção"
+    # Passagem (seção 4.2).
+    PASSAGEM_SALVA = "passagem_salva", "Passagem salva"
+    PASSO = "passo", "Passo (quem passa confirma)"
+    RECEBO = "recebo", "Recebo (quem recebe confirma)"
+    ADENDO = "adendo", "Adendo à passagem"
+    CONFIRMACAO_RECUSADA = "confirmacao_recusada", "Confirmação com senha recusada"
 
 
 class RegistroDeAuditoria(SoCresce):

@@ -1,0 +1,2 @@
+{% comment %}Quem salvou uma versão de um tópico da passagem, e quando. Recebe "versao".{% endcomment %}
+<p class="versao">Versão {{ versao.numero_da_versao }}, salva por {{ versao.autor.nome }} em {{ versao.salvo_em|date:"d/m/Y" }} às {{ versao.salvo_em|date:"H:i" }}.</p>

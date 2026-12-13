@@ -5,14 +5,12 @@ O coordenador do plantão registra; a direção vê o aviso na página inicial
 até tomar ciência. Nada se altera nem se apaga, e tudo vai para a auditoria.
 """
 
-from datetime import timedelta
-
 import pytest
 from django.urls import reverse
 
 from auditoria.models import Acao, RegistroDeAuditoria
 from cadastros.texto_livre import AVISO_TEXTO_LIVRE
-from plantao.models import CienciaDaDirecao, Inconsistencia, Plantao
+from plantao.models import CienciaDaDirecao, Inconsistencia
 
 pytestmark = pytest.mark.django_db
 
@@ -105,18 +103,10 @@ def test_texto_com_1000_caracteres_e_aceito(client, entrar_como, plantao_de_hoje
     assert Inconsistencia.objects.count() == 1
 
 
-def test_plantao_passado_nao_aceita_inconsistencia(client, entrar_como, ficticios, relogio):
-    coordenador = ficticios.usuarios["coordenador.piloto"]
-    passado = Plantao.objects.create(
-        unidade=ficticios.piloto,
-        coordenador=coordenador,
-        assumido_em=relogio.agora - timedelta(days=1),
-        passado_em=relogio.agora - timedelta(hours=1),
-        escala_horas=24,
-        efetivo_previsto=12,
-        efetivo_presente=12,
-        leu_o_livro_em=relogio.agora - timedelta(days=1),
-    )
+def test_plantao_passado_nao_aceita_inconsistencia(client, entrar_como, plantoes):
+    # Anteontem, o coordenador da Unidade Piloto passou o plantão (dados fictícios).
+    passado = plantoes.anteriores[1]
+    assert passado.coordenador.identificacao_funcional == "coordenador.piloto"
     entrar_como("coordenador.piloto")
     html = client.get(passado.get_absolute_url()).content.decode()
     assert "Passado" in html

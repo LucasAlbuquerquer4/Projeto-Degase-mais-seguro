@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar o passo atrasado{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Registrar o passo atrasado</h1>
+  <p>Plantão de {{ plantao.assumido_em|date:"d/m/Y" }}, {{ plantao.unidade.nome }}.</p>
+  <p>Você saiu sem fazer o passo, e {{ passagem.recebimento.coordenador.nome }} recebeu o plantão em {{ passagem.recebimento.assumido_em|date:"d/m/Y" }} às {{ passagem.recebimento.assumido_em|date:"H:i" }}, sem ele.</p>
+  <p>Ao confirmar com a sua senha, o passo entra na passagem como adendo, marcado como atrasado. A passagem em si não muda. Isso só pode ser feito uma vez.</p>
+
+  <form method="post" action="{% url 'plantao:passo_atrasado' plantao.pk %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="erro" role="alert">{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+    {% include "includes/campo.html" with campo=form.observacao %}
+    {% include "includes/campo.html" with campo=form.senha %}
+    {% include "includes/aviso_do_livro.html" %}
+    <button type="submit" class="botao-largo">Confirmar o passo atrasado</button>
+  </form>
+  <p><a href="{{ plantao.get_absolute_url }}">Voltar ao plantão</a></p>
+</section>
+{% endblock %}

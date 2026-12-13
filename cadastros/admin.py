@@ -167,7 +167,7 @@ class UsuarioAdmin(AuditadoNoAdmin, UserAdmin):
     readonly_fields = ("last_login",)
     fieldsets = (
         (None, {"fields": ("identificacao_funcional", "password")}),
-        ("Dados do servidor", {"fields": ("nome", "perfil", "unidade", "is_active")}),
+        ("Dados do servidor", {"fields": ("nome", "cargo", "perfil", "unidade", "is_active")}),
         ("Acesso", {"fields": ("last_login",)}),
     )
     add_fieldsets = (
@@ -178,6 +178,7 @@ class UsuarioAdmin(AuditadoNoAdmin, UserAdmin):
                 "fields": (
                     "identificacao_funcional",
                     "nome",
+                    "cargo",
                     "perfil",
                     "unidade",
                     "password1",

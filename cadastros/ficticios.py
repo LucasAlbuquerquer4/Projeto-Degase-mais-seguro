@@ -22,6 +22,7 @@ USUARIOS_DE_TESTE = [
     ("admin.ti", "Administrador Fictício da TI", Perfil.ADMINISTRADOR, None),
     ("agente.piloto", "Agente Fictício da Unidade Piloto", Perfil.AGENTE, PILOTO),
     ("coordenador.piloto", "Coordenador Fictício da Unidade Piloto", Perfil.COORDENADOR, PILOTO),
+    ("coordenador2.piloto", "Coordenador Fictício 2 da Unidade Piloto", Perfil.COORDENADOR, PILOTO),
     ("central.dimon", "Operador Fictício da Central", Perfil.OPERADOR_CENTRAL, None),
     ("tecnica.piloto", "Equipe Técnica Fictícia da Unidade Piloto", Perfil.EQUIPE_TECNICA, PILOTO),
     ("direcao.piloto", "Direção Fictícia da Unidade Piloto", Perfil.DIRECAO, PILOTO),
@@ -31,6 +32,13 @@ USUARIOS_DE_TESTE = [
     ("coordenador.u2", "Coordenador Fictício da Unidade 2", Perfil.COORDENADOR, UNIDADE_2),
     ("direcao.u2", "Direção Fictícia da Unidade 2", Perfil.DIRECAO, UNIDADE_2),
 ]
+
+
+# O cargo aparece na passagem do plantão (tópico 2, assunção de plantão).
+CARGO_POR_PERFIL = {
+    Perfil.AGENTE: "Agente socioeducativo",
+    Perfil.COORDENADOR: "Agente socioeducativo",
+}
 
 
 @dataclass
@@ -93,5 +101,6 @@ def criar_cadastros_ficticios():
             perfil,
             unidade=unidades.get(nome_da_unidade),
             password=SENHA_DE_DESENVOLVIMENTO,
+            cargo=CARGO_POR_PERFIL.get(perfil, ""),
         )
     return cadastros

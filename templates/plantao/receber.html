@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block titulo %}Receber o plantão{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Receber o plantão</h1>
+  <dl class="dados dados-empilhados">
+    <dt>Unidade</dt>
+    <dd>{{ plantao.unidade.nome }}</dd>
+    <dt>Plantão que você recebe</dt>
+    <dd>Plantão de {{ plantao.assumido_em|date:"d/m/Y" }}, com o coordenador {{ plantao.coordenador.nome }}</dd>
+    <dt>Passo</dt>
+    <dd>{% if passagem.passo %}Feito por {{ passagem.passo.coordenador.nome }} em {{ passagem.passo.confirmado_em|date:"d/m/Y" }} às {{ passagem.passo.confirmado_em|date:"H:i" }}{% else %}Não feito{% endif %}</dd>
+    <dt>Escala do seu plantão</dt>
+    <dd>{{ plantao.unidade.descricao_da_escala }}</dd>
+  </dl>
+  {% if not passagem.passo %}
+  <div class="cartao-aviso caixa-de-aviso" role="note">
+    <p><strong>O passo deste plantão não foi feito.</strong> Você pode receber mesmo assim, escrevendo o motivo. A direção da unidade recebe um aviso. Depois, quem saiu ainda pode registrar o passo, que fica marcado como atrasado.</p>
+  </div>
+  {% endif %}
+  <p>Confira a passagem abaixo com quem passa o plantão (a conferência é conjunta e presencial). No fim da página, confirme o recebo com a sua senha: o seu plantão abre na mesma hora.</p>
+  <p class="botoes"><a class="botao" href="#confirmar">Ir para a confirmação</a> <a class="botao-claro" href="{{ plantao.get_absolute_url }}">Voltar ao plantão</a></p>
+</section>
+
+{% include "includes/passagem.html" with sem_aviso_do_livro=True %}
+
+<section class="cartao" id="confirmar" aria-labelledby="titulo-da-confirmacao">
+  <h2 id="titulo-da-confirmacao">Confirmar o recebo</h2>
+  <p>A data e a hora de assunção do seu plantão serão as do momento em que você confirmar.</p>
+  <form method="post" action="{% url 'plantao:receber' plantao.pk %}#confirmar">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="erro" role="alert">{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="campos-lado-a-lado">
+      {% include "includes/campo.html" with campo=form.efetivo_previsto %}
+      {% include "includes/campo.html" with campo=form.efetivo_presente %}
+    </div>
+
+    <div class="marcacao">
+      {{ form.li_o_livro }}
+      <label for="{{ form.li_o_livro.id_for_label }}">{{ form.li_o_livro.label }}</label>
+    </div>
+    <p class="ajuda">POSS, art. 16, I. O sistema guarda a hora desta marcação.</p>
+    {% if form.li_o_livro.errors %}
+    <div class="erro-do-campo" id="{{ form.li_o_livro.auto_id }}_error">{% for erro in form.li_o_livro.errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+
+    {% if form.pede_motivo %}
+    {% include "includes/campo.html" with campo=form.motivo_sem_passo %}
+    <p class="ajuda">Obrigatório, porque o passo não foi feito. A direção da unidade recebe um aviso.</p>
+    {% endif %}
+
+    {% include "includes/campo.html" with campo=form.ressalva %}
+    <p class="ajuda">Se, na conferência conjunta, você encontrou alguma diferença, registre aqui. A direção da unidade recebe um aviso.</p>
+
+    {% include "includes/campo.html" with campo=form.senha %}
+    {% include "includes/aviso_do_livro.html" %}
+    <button type="submit" class="botao-largo">Confirmar o recebo</button>
+  </form>
+</section>
+{% endblock %}
