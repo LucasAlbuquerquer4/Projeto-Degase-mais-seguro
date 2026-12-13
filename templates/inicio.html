@@ -3,9 +3,43 @@
 {% block titulo %}Início{% endblock %}
 
 {% block conteudo %}
-<section class="cartao">
-  <h1>Olá, {{ user.nome }}.</h1>
-  <p>Hoje é {% now "DATETIME_FORMAT" %} (horário de Brasília).</p>
+<h1 class="saudacao">Olá, {{ user.nome }}.</h1>
+<p class="hoje">Hoje é {% now "DATETIME_FORMAT" %} (horário de Brasília).</p>
+
+{% if avisos_de_inconsistencia %}
+<section class="cartao cartao-aviso" aria-labelledby="titulo-dos-avisos">
+  <h2 id="titulo-dos-avisos">Inconsistências aguardando a ciência da direção ({{ avisos_de_inconsistencia|length }})</h2>
+  <ol class="lista-simples">
+    {% for item in avisos_de_inconsistencia %}
+    <li class="item-da-lista">
+      <p class="registro-topo">
+        <strong>Plantão de {{ item.plantao.assumido_em|date:"d/m/Y" }}</strong>
+        <span>registrada em {{ item.registrada_em|date:"d/m/Y" }} às {{ item.registrada_em|date:"H:i" }} por {{ item.registrada_por.nome }}</span>
+      </p>
+      <p class="texto-registrado">{{ item.texto|truncatechars:200 }}</p>
+      <p><a href="{{ item.plantao.get_absolute_url }}#inconsistencia-{{ item.pk }}">Ler e dar ciência</a></p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if mostra_plantao %}
+<section class="cartao" aria-labelledby="titulo-do-plantao">
+  <h2 id="titulo-do-plantao">Plantão</h2>
+  {% if plantao_aberto %}
+  <p>Plantão aberto desde {{ plantao_aberto.assumido_em|date:"d/m/Y" }} às {{ plantao_aberto.assumido_em|date:"H:i" }}, com o coordenador {{ plantao_aberto.coordenador.nome }}.</p>
+  <p>Passagem prevista para {{ plantao_aberto.passagem_prevista|date:"d/m/Y" }} às {{ plantao_aberto.passagem_prevista|date:"H:i" }}.</p>
+  <p class="botoes"><a class="botao" href="{{ plantao_aberto.get_absolute_url }}">Ver o plantão</a></p>
+  {% else %}
+  <p>Nenhum plantão aberto nesta unidade.</p>
+  {% if pode_abrir_plantao %}<p class="botoes"><a class="botao" href="{% url 'plantao:abrir' %}">Abrir plantão</a></p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="cartao" aria-labelledby="titulo-do-acesso">
+  <h2 id="titulo-do-acesso">Seu acesso</h2>
   <dl class="dados">
     <dt>Perfil</dt>
     <dd>{{ user.get_perfil_display }}</dd>

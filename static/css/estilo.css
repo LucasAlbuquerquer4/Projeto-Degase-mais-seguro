@@ -16,6 +16,8 @@
   --cor-aviso-fundo: #fff4cc;
   --cor-aviso-texto: #5c4400;
   --cor-foco: #f5b400;
+  --cor-ok-texto: #0f5323;
+  --cor-ok-fundo: #e7f5ec;
 }
 
 * {
@@ -266,4 +268,219 @@ a.botao:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* Mensagens depois de uma ação (por exemplo, "Plantão aberto."). */
+.mensagens {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mensagem {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.375rem;
+  font-weight: 600;
+}
+
+.mensagem-success {
+  color: var(--cor-ok-texto);
+  background: var(--cor-ok-fundo);
+  border-color: var(--cor-ok-texto);
+}
+
+.mensagem-info {
+  color: var(--cor-principal-escura);
+  background: #eaf1fb;
+  border-color: var(--cor-principal);
+}
+
+.mensagem-warning {
+  color: var(--cor-aviso-texto);
+  background: var(--cor-aviso-fundo);
+  border-color: #e6d48a;
+}
+
+.mensagem-error {
+  color: var(--cor-erro);
+  background: var(--cor-erro-fundo);
+  border-color: var(--cor-erro);
+}
+
+/* Um quadro embaixo do outro, com espaço entre eles. */
+.cartao + .cartao {
+  margin-top: 1rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 1.5rem 0 0;
+  font-size: 1.05rem;
+}
+
+/* Quadro de aviso, como o de inconsistência para a direção. */
+.cartao-aviso {
+  background: #fffbea;
+  border-color: #e6d48a;
+  border-left: 6px solid #d29a00;
+}
+
+/* Ajuda embaixo de um campo. */
+.ajuda {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #4a5361;
+}
+
+/* Aviso de todo texto livre: não escrever dados de adolescente. */
+.aviso-texto-livre {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--cor-aviso-texto);
+  background: var(--cor-aviso-fundo);
+  border-left: 4px solid #d29a00;
+  border-radius: 0.25rem;
+}
+
+.erro-do-campo {
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: var(--cor-erro);
+}
+
+.erro-do-campo p {
+  margin: 0;
+}
+
+.erro p {
+  margin: 0;
+}
+
+/* Dois campos curtos lado a lado quando a tela permite. */
+.campos-lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+}
+
+@media (min-width: 30rem) {
+  .campos-lado-a-lado {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Caixa de marcar grande, fácil de tocar no celular. */
+.marcacao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem;
+  background: #f8f9fb;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.375rem;
+}
+
+.marcacao input[type="checkbox"] {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.1rem 0 0;
+}
+
+.marcacao label {
+  margin: 0;
+}
+
+/* Listas de itens registrados, como as inconsistências. */
+.lista-simples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-da-lista {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.item-da-lista p {
+  margin: 0.25rem 0;
+}
+
+/* Texto escrito por alguém: mantém as quebras de linha. */
+.texto-registrado {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.etiqueta-andamento {
+  color: var(--cor-principal-escura);
+  background: #eaf1fb;
+}
+
+.etiqueta-pendente {
+  color: var(--cor-aviso-texto);
+  background: var(--cor-aviso-fundo);
+}
+
+.etiqueta-ok {
+  color: var(--cor-ok-texto);
+  background: var(--cor-ok-fundo);
+}
+
+.form-inconsistencia button {
+  margin-top: 0.75rem;
+}
+
+/* Saudação da página inicial, acima dos quadros. */
+.saudacao {
+  margin: 0.25rem 0;
+}
+
+.hoje {
+  margin: 0 0 1rem;
+  color: #4a5361;
+}
+
+/* Rótulo em cima do valor no celular; lado a lado quando a tela é larga. */
+.dados-empilhados {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.dados-empilhados dt {
+  margin-top: 0.75rem;
+}
+
+.dados-empilhados dt:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 40rem) {
+  .dados-empilhados {
+    grid-template-columns: max-content 1fr;
+    gap: 0.4rem 1rem;
+  }
+
+  .dados-empilhados dt {
+    margin-top: 0;
+  }
 }

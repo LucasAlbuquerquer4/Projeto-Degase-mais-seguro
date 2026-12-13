@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block titulo %}Abrir plantão{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Abrir plantão</h1>
+  <dl class="dados dados-empilhados">
+    <dt>Unidade</dt>
+    <dd>{{ unidade.nome }}</dd>
+    <dt>Coordenador</dt>
+    <dd>{{ user.nome }} ({{ user.identificacao_funcional }})</dd>
+    <dt>Escala</dt>
+    <dd>{{ unidade.descricao_da_escala }}</dd>
+  </dl>
+  <p>A data e a hora de assunção serão as do momento em que você clicar em "Abrir plantão".</p>
+
+  <form method="post" action="{% url 'plantao:abrir' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="erro" role="alert">{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="campos-lado-a-lado">
+      {% include "includes/campo.html" with campo=form.efetivo_previsto %}
+      {% include "includes/campo.html" with campo=form.efetivo_presente %}
+    </div>
+
+    <div class="marcacao">
+      {{ form.li_o_livro }}
+      <label for="{{ form.li_o_livro.id_for_label }}">{{ form.li_o_livro.label }}</label>
+    </div>
+    <p class="ajuda">POSS, art. 16, I. O sistema guarda a hora desta marcação.</p>
+    {% if form.li_o_livro.errors %}
+    <div class="erro-do-campo" id="{{ form.li_o_livro.auto_id }}_error">{% for erro in form.li_o_livro.errors %}<p>{{ erro }}</p>{% endfor %}</div>
+    {% endif %}
+
+    {% include "includes/campo.html" with campo=form.inconsistencia %}
+    <p class="ajuda">POSS, art. 16, II. Se você registrar uma inconsistência, a direção da unidade recebe um aviso.</p>
+
+    <button type="submit" class="botao-largo">Abrir plantão</button>
+  </form>
+  <p><a href="{% url 'inicio' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}

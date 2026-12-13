@@ -66,6 +66,10 @@ class Acao(models.TextChoices):
     ALTERACAO = "alteracao", "Alteração"
     EXCLUSAO = "exclusao", "Exclusão"
     MUDANCA_DE_FASE = "mudanca_de_fase", "Mudança de fase"
+    # Plantão (seção 4.1).
+    ABERTURA_DE_PLANTAO = "abertura_de_plantao", "Abertura de plantão"
+    INCONSISTENCIA = "inconsistencia", "Registro de inconsistência"
+    CIENCIA = "ciencia", "Ciência da direção"
 
 
 class RegistroDeAuditoria(SoCresce):

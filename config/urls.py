@@ -28,6 +28,7 @@ urlpatterns = [
         perfis_permitidos(*TODOS_OS_PERFIS)(auth_views.LogoutView.as_view()),
         name="sair",
     ),
+    path("plantao/", include("plantao.urls")),
     path("auditoria/", include("auditoria.urls")),
     path("administracao/", admin.site.urls),
 ]

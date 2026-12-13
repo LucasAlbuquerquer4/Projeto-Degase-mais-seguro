@@ -44,6 +44,26 @@ def test_cria_um_usuario_para_cada_perfil_e_tres_da_unidade_2():
         assert Usuario.objects.filter(perfil=perfil, unidade=piloto).count() == 1
 
 
+def test_cria_o_plantao_de_hoje_aberto_na_unidade_piloto():
+    from django.utils import timezone
+
+    from plantao.models import Plantao
+
+    _rodar()
+    plantao = Plantao.objects.get()
+    assert plantao.unidade.nome == PILOTO
+    assert plantao.aberto
+    assert plantao.coordenador.identificacao_funcional == "coordenador.piloto"
+    assert (plantao.efetivo_previsto, plantao.efetivo_presente) == (12, 10)
+    assert (plantao.escala_horas, plantao.escala_regime) == (24, "24x72")
+    assert plantao.leu_o_livro_em == plantao.assumido_em
+    agora = timezone.localtime()
+    assert timezone.localtime(plantao.assumido_em).date() == agora.date()
+    assert plantao.assumido_em <= timezone.now()
+    assert not plantao.inconsistencias.exists()
+    assert not Plantao.objects.filter(unidade__nome=UNIDADE_2).exists()
+
+
 def test_todos_os_usuarios_de_teste_entram_com_a_senha_de_desenvolvimento(client):
     _rodar()
     for identificacao, *_ in USUARIOS_DE_TESTE:
@@ -52,11 +72,14 @@ def test_todos_os_usuarios_de_teste_entram_com_a_senha_de_desenvolvimento(client
 
 
 def test_pode_rodar_de_novo_e_da_o_mesmo_resultado():
+    from plantao.models import Plantao
+
+    modelos = (Unidade, Ala, Alojamento, Camera, PontoCego, Usuario, Plantao)
     _rodar()
-    contagem = [m.objects.count() for m in (Unidade, Ala, Alojamento, Camera, PontoCego, Usuario)]
+    contagem = [m.objects.count() for m in modelos]
     _rodar()
-    assert [m.objects.count() for m in (Unidade, Ala, Alojamento, Camera, PontoCego, Usuario)] == contagem
-    assert contagem == [2, 4, 8, 6, 1, len(USUARIOS_DE_TESTE)]
+    assert [m.objects.count() for m in modelos] == contagem
+    assert contagem == [2, 4, 8, 6, 1, len(USUARIOS_DE_TESTE), 1]
 
 
 def test_recusa_rodar_em_producao_e_nao_apaga_nada(settings, ficticios):

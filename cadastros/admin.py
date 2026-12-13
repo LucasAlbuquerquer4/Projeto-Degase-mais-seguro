@@ -96,17 +96,22 @@ class HistoricoDeFaseInline(admin.TabularInline):
 @admin.register(Unidade)
 class UnidadeAdmin(AuditadoNoAdmin, admin.ModelAdmin):
     form = UnidadeForm
-    list_display = ("nome", "tipo", "capacidade", "fase", "ativa")
+    list_display = ("nome", "tipo", "capacidade", "fase", "escala", "ativa")
     list_filter = ("tipo", "fase", "ativa")
     search_fields = ("nome",)
     fieldsets = (
         (None, {"fields": ("nome", "tipo", "capacidade", "ativa")}),
         ("Fase do piloto", {"fields": ("fase", "processo_sei")}),
+        ("Escala do plantão", {"fields": ("escala_horas", "escala_regime")}),
     )
     inlines = [AlaInline, CameraInline, PontoCegoInline, HistoricoDeFaseInline]
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    @admin.display(description="escala", ordering="escala_horas")
+    def escala(self, unidade):
+        return unidade.descricao_da_escala()
 
     def save_model(self, request, obj, form, change):
         fase_vai_mudar = form.fase_vai_mudar()

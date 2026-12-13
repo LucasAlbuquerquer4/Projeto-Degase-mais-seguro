@@ -1,0 +1,18 @@
+{% comment %}
+Um campo de formulário: rótulo, ajuda, campo e erros.
+Campo de texto livre mostra o aviso de não escrever dados de adolescente
+em destaque, antes do campo (cadastros/texto_livre.py).
+{% endcomment %}
+<div class="campo">
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {% if campo.field.texto_livre %}
+  <p class="aviso-texto-livre" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>
+  {{ campo }}
+  {% else %}
+  {{ campo }}
+  {% if campo.help_text %}<p class="ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+  {% endif %}
+  {% if campo.errors %}
+  <div class="erro-do-campo" id="{{ campo.auto_id }}_error">{% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}</div>
+  {% endif %}
+</div>

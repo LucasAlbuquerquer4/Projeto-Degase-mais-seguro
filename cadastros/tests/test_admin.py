@@ -176,3 +176,65 @@ def test_cadastrar_agente_da_unidade(client, entrar_como, ficticios):
     novo = Usuario.objects.get(identificacao_funcional="novo.ficticio")
     assert novo.unidade == ficticios.piloto
     assert novo.check_password("Plantao-Seguro-2027")
+
+
+# Escala do plantão (seção 4.1 e docs/decisoes.md) ---------------------------------
+
+
+def test_nova_unidade_vem_com_plantao_de_24_horas(client, entrar_como):
+    entrar_como("admin.ti")
+    campos = _formulario_de_nova_unidade(client)
+    assert campos["escala_horas"] == "24"
+    assert campos["escala_regime"] == ""
+    campos["processo_sei"] = "SEI-FICTICIO/0400"
+    client.post(reverse("admin:cadastros_unidade_add"), campos)
+    unidade = Unidade.objects.get(nome="Unidade Nova Fictícia")
+    assert (unidade.escala_horas, unidade.escala_regime) == (24, "")
+
+
+def test_administrador_muda_a_escala_da_unidade(client, entrar_como, ficticios):
+    from auditoria.models import Acao, RegistroDeAuditoria
+
+    entrar_como("admin.ti")
+    unidade = ficticios.unidade_2
+    endereco = reverse("admin:cadastros_unidade_change", args=[unidade.pk])
+    html = client.get(endereco).content.decode()
+    assert "Escala do plantão" in html
+    assert "Duração do plantão (horas)" in html
+    campos = campos_do_formulario(client.get(endereco))
+    campos.update({"escala_horas": "12", "escala_regime": " 12x36 "})
+    resposta = client.post(endereco, campos)
+    assert resposta.status_code == 302
+
+    unidade.refresh_from_db()
+    assert (unidade.escala_horas, unidade.escala_regime) == (12, "12x36")
+    registro = RegistroDeAuditoria.objects.get(acao=Acao.ALTERACAO, objeto_id=str(unidade.pk))
+    assert "Duração do plantão (horas)" in registro.detalhe
+    assert "Regime da escala" in registro.detalhe
+    assert "12x36" not in registro.detalhe
+
+
+@pytest.mark.parametrize("horas", ["0", "49", "", "doze"])
+def test_escala_fora_do_limite_e_recusada(client, entrar_como, ficticios, horas):
+    entrar_como("admin.ti")
+    unidade = ficticios.unidade_2
+    endereco = reverse("admin:cadastros_unidade_change", args=[unidade.pk])
+    campos = campos_do_formulario(client.get(endereco))
+    campos["escala_horas"] = horas
+    resposta = client.post(endereco, campos)
+    assert resposta.status_code == 200
+    unidade.refresh_from_db()
+    assert unidade.escala_horas == 24
+
+
+def test_lista_de_unidades_mostra_a_escala(client, entrar_como, ficticios):
+    entrar_como("admin.ti")
+    html = client.get(reverse("admin:cadastros_unidade_changelist")).content.decode()
+    assert "24 horas (regime 24x72)" in html
+
+
+def test_administrador_nao_ve_plantoes_na_administracao(client, entrar_como):
+    entrar_como("admin.ti")
+    html = client.get(reverse("admin:index")).content.decode()
+    assert "Plantões" not in html
+    assert "Inconsistências" not in html

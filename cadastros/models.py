@@ -9,7 +9,7 @@ apagam: são desativados. Nenhum cadastro já usado por outro pode ser apagado.
 from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import Q
 
@@ -36,6 +36,20 @@ class FaseSemAutorizacao(Exception):
     """Tentativa de definir ou mudar a fase sem autor e processo SEI."""
 
 
+# Escala do plantão (seção 4.1 e docs/decisoes.md): a duração em horas é o que
+# conta para os cálculos. O limite pega erro de digitação (240 em vez de 24).
+ESCALA_PADRAO_HORAS = 24
+ESCALA_MINIMA_HORAS = 1
+ESCALA_MAXIMA_HORAS = 48
+
+
+def descrever_escala(horas, regime=""):
+    """A escala em palavras, por exemplo "24 horas (regime 24x72)"."""
+    texto = f"{horas} hora{'' if horas == 1 else 's'}"
+    regime = (regime or "").strip()
+    return f"{texto} (regime {regime})" if regime else texto
+
+
 class Unidade(models.Model):
     nome = models.CharField("nome", max_length=120, unique=True)
     tipo = models.CharField("tipo", max_length=30, choices=TipoDeUnidade.choices)
@@ -46,6 +60,19 @@ class Unidade(models.Model):
     fase = models.PositiveSmallIntegerField(
         "fase do piloto", choices=Fase.choices, default=Fase.FASE_1
     )
+    escala_horas = models.PositiveSmallIntegerField(
+        "duração do plantão (horas)",
+        default=ESCALA_PADRAO_HORAS,
+        validators=[MinValueValidator(ESCALA_MINIMA_HORAS), MaxValueValidator(ESCALA_MAXIMA_HORAS)],
+        help_text=f"Quantas horas dura cada plantão, de {ESCALA_MINIMA_HORAS} a {ESCALA_MAXIMA_HORAS}. "
+        "O sistema usa este número para calcular a hora prevista da passagem.",
+    )
+    escala_regime = models.CharField(
+        "regime da escala",
+        max_length=30,
+        blank=True,
+        help_text='Nome do regime, só para exibição, por exemplo "24x72". Não entra em nenhum cálculo.',
+    )
 
     class Meta:
         verbose_name = "unidade"
@@ -53,6 +80,13 @@ class Unidade(models.Model):
         ordering = ["nome"]
         constraints = [
             models.CheckConstraint(condition=Q(fase__in=Fase.values), name="unidade_fase_valida"),
+            models.CheckConstraint(
+                condition=Q(escala_horas__gte=ESCALA_MINIMA_HORAS)
+                & Q(escala_horas__lte=ESCALA_MAXIMA_HORAS),
+                name="unidade_escala_valida",
+                violation_error_message=f"A duração do plantão deve ficar entre "
+                f"{ESCALA_MINIMA_HORAS} e {ESCALA_MAXIMA_HORAS} horas.",
+            ),
         ]
 
     def __str__(self):
@@ -60,6 +94,13 @@ class Unidade(models.Model):
 
     def descricao_para_auditoria(self):
         return self.nome
+
+    def descricao_da_escala(self):
+        return descrever_escala(self.escala_horas, self.escala_regime)
+
+    def clean(self):
+        super().clean()
+        self.escala_regime = (self.escala_regime or "").strip()
 
     def definir_fase(self, fase, autor, processo_sei):
         """

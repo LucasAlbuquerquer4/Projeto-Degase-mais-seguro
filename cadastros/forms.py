@@ -70,7 +70,7 @@ class UnidadeForm(forms.ModelForm):
 
     class Meta:
         model = Unidade
-        fields = ["nome", "tipo", "capacidade", "ativa", "fase"]
+        fields = ["nome", "tipo", "capacidade", "ativa", "fase", "escala_horas", "escala_regime"]
 
     def fase_vai_mudar(self):
         return self.instance._state.adding or "fase" in self.changed_data

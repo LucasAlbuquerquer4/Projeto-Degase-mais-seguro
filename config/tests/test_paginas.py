@@ -130,3 +130,27 @@ def test_faixa_de_dados_ficticios_aparece_fora_da_producao(client, settings):
 
     settings.AMBIENTE = "producao"
     assert aviso not in client.get(reverse("entrar")).content.decode()
+
+
+def test_toda_tela_herda_a_pagina_base_em_portugues_do_brasil():
+    """Toda tela do sistema herda o base.html, que declara lang="pt-BR"."""
+    from django.conf import settings
+
+    pasta = settings.BASE_DIR / "templates"
+    base = (pasta / "base.html").read_text(encoding="utf-8")
+    assert '<html lang="pt-BR">' in base
+    sem_base = [
+        str(arquivo.relative_to(pasta))
+        for arquivo in pasta.rglob("*.html")
+        if arquivo.name != "base.html"
+        and arquivo.parent.name != "includes"
+        and '{% extends "base.html" %}' not in arquivo.read_text(encoding="utf-8")
+    ]
+    assert sem_base == []
+
+
+def test_area_de_administracao_tambem_esta_em_portugues(client, entrar_como):
+    entrar_como("admin.ti")
+    html = client.get(reverse("admin:index")).content.decode()
+    assert '<html lang="pt-br"' in html
+    assert "Alterar senha" in html

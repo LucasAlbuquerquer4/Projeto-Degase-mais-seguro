@@ -24,6 +24,26 @@ O índice divide a soma dos pesos dos sinais presentes por 48, a soma dos pesos 
 - A direção da unidade vê só a da sua unidade.
 - Ninguém edita nem apaga registros de auditoria.
 
+### Tipo de escala do plantão (seção 4.1), decidido em 13/12/2026
+
+- Cada unidade guarda a duração do plantão em horas (por exemplo, 24) e um nome livre para o regime (por exemplo, 24x72), que serve só para exibição.
+- O sistema calcula a hora prevista da passagem pela duração em horas, nunca pelo nome do regime.
+
+### Equipe técnica e o plantão (seções 2, 4 e 5.2), decidido em 13/12/2026
+
+- A equipe técnica não vê o plantão nem a passagem.
+- Ela vê os registros de intercorrência da sua unidade, porque é ela quem inclui, por adendo, os códigos dos internos envolvidos (seção 5.2). Esse acesso entra quando o registro de intercorrências (seção 5) for construído.
+
+## Riscos aceitos
+
+Riscos conhecidos que o dono do projeto decidiu aceitar, com o motivo. Cada um deve ser revisto se o motivo deixar de valer.
+
+### Bloqueio da entrada de um colega (seção 12), aceito em 13/12/2026 para o piloto
+
+- O risco: quem erra 5 senhas usando a identificação de um colega bloqueia a entrada desse colega por 15 minutos. Isso pode ser repetido e atrapalhar o plantão de alguém.
+- Por que foi aceito: no piloto, a auditoria mostra de qual computador (endereço de rede, o IP) vieram as tentativas. O Administrador também pode desbloquear antes do prazo.
+- Vale para o piloto. Antes de ampliar o uso do sistema, a decisão deve ser revista.
+
 ## Escolhas feitas durante a construção
 
 ### Passo 1: base do projeto
@@ -49,3 +69,16 @@ O índice divide a soma dos pesos dos sinais presentes por 48, a soma dos pesos 
 - Em produção, a TI informa quantos proxies (servidores intermediários) ficam na frente do sistema, na variável `DJANGO_NUMERO_DE_PROXIES`, para a auditoria gravar o endereço de rede (IP) certo de quem acessou.
 - Os campos de data dos filtros usam o calendário do próprio celular ou computador. Em aparelhos configurados em português, eles mostram dd/mm/aaaa. Quem preferir digitar também pode usar dd/mm/aaaa.
 - A área de administração ficou sem o menu lateral, para as listas caberem na tela.
+
+### Passo 4: plantão
+
+- Para abrir o plantão, o coordenador precisa marcar "li o Livro de Ocorrências e a passagem anterior" (POSS, art. 16, I). Sem a marcação, o plantão não abre. A hora da marcação fica guardada.
+- A data e a hora de assunção são as do servidor, no momento em que o coordenador abre o plantão. Ninguém digita essa hora.
+- O coordenador do plantão é quem abriu. Só ele registra inconsistências nesse plantão, e só enquanto o plantão estiver aberto. Outro coordenador da mesma unidade vê o plantão, mas não registra.
+- A inconsistência pode ser registrada ao abrir o plantão ou depois, na tela do plantão. Cada uma fica guardada com autor, data e hora e não pode ser alterada nem apagada. O texto tem até 1.000 caracteres e mostra o aviso "Não escreva nome, apelido ou dado de adolescente."
+- O aviso de inconsistência fica na página inicial da direção até alguém da direção da unidade clicar em "Estou ciente". Basta uma pessoa da direção. A ciência fica guardada com nome, data e hora. Quando o painel da unidade (seção 9) existir, o aviso passa para lá.
+- O plantão guarda a escala que a unidade tinha quando ele foi aberto. Se a escala da unidade mudar depois, os plantões já abertos não mudam.
+- A duração do plantão fica entre 1 e 48 horas. O efetivo previsto vai de 1 a 999, e o presente, de 0 a 999. Os limites servem para pegar erro de digitação. O efetivo presente pode ser maior que o previsto, por exemplo num reforço.
+- Unidade desativada não abre plantão.
+- A auditoria registra a abertura do plantão, cada inconsistência e cada ciência da direção, sem o texto da inconsistência. Ver o plantão não vai para a auditoria. Pela regra 4 do `CLAUDE.md`, só a consulta de fichas vai.
+- O plantão fictício de hoje (seção 13.1) começa às 7h, no horário de Brasília. Se o comando rodar antes das 7h, o plantão começa na hora em que o comando rodou, para nunca ficar no futuro.

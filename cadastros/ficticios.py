@@ -42,7 +42,11 @@ class CadastrosFicticios:
 
 def _criar_unidade(nome, fase, alas, autor, processo_sei):
     unidade = Unidade(
-        nome=nome, tipo=TipoDeUnidade.INTERNACAO, capacidade=sum(c for _, c in alas)
+        nome=nome,
+        tipo=TipoDeUnidade.INTERNACAO,
+        capacidade=sum(c for _, c in alas),
+        escala_horas=24,
+        escala_regime="24x72",
     )
     unidade.definir_fase(fase, autor=autor, processo_sei=processo_sei)
     unidade.save()

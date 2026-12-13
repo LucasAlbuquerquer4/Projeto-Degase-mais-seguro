@@ -21,6 +21,13 @@
     {% endif %}
   </header>
   <main class="conteudo">
+    {% if messages %}
+    <ul class="mensagens">
+      {% for mensagem in messages %}
+      <li class="mensagem mensagem-{{ mensagem.level_tag }}" role="status">{{ mensagem }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     {% block conteudo %}{% endblock %}
   </main>
 </body>

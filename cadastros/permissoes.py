@@ -7,8 +7,8 @@ Toda tela responde a duas perguntas:
    Cada tela declara os perfis permitidos com @perfis_permitidos(...).
    Um teste automático falha se alguma tela do sistema ficar sem essa marca.
 2. Os dados mostrados são de uma unidade que ele pode ver?
-   As telas buscam os dados por unidades_visiveis(), filtrar_por_unidade()
-   ou unidade_visivel_ou_404().
+   As telas buscam os dados por unidades_visiveis(), filtrar_por_unidade(),
+   objeto_visivel_ou_404() ou unidade_visivel_ou_404().
 
 As regras ficam em funções simples, testadas uma a uma.
 """
@@ -99,17 +99,17 @@ def filtrar_por_unidade(usuario, consulta, caminho="unidade"):
     return consulta.filter(**{f"{caminho}__in": unidades_visiveis(usuario)})
 
 
-def unidade_visivel_ou_404(request, unidade_id):
+def objeto_visivel_ou_404(request, consulta, pk, caminho="unidade"):
     """
-    Busca uma unidade que quem fez o pedido pode ver.
+    Busca, numa consulta, um item de uma unidade que quem fez o pedido pode ver.
 
-    Unidade de fora do seu alcance responde "não encontrada" (erro 404),
-    sem revelar se ela existe. Se ela existe, a tentativa vai para a
-    auditoria como acesso negado.
+    Item de outra unidade responde "não encontrado" (erro 404), sem revelar
+    se ele existe. Se ele existe, a tentativa vai para a auditoria como
+    acesso negado. "caminho" funciona como em filtrar_por_unidade().
     """
-    unidade = unidades_visiveis(request.user).filter(pk=unidade_id).first()
-    if unidade is None:
-        if Unidade.objects.filter(pk=unidade_id).exists():
+    objeto = filtrar_por_unidade(request.user, consulta, caminho).filter(pk=pk).first()
+    if objeto is None:
+        if consulta.filter(pk=pk).exists():
             registrar(
                 Acao.ACESSO_NEGADO,
                 request=request,
@@ -117,4 +117,9 @@ def unidade_visivel_ou_404(request, unidade_id):
                 detalhe="Tentou abrir dados de outra unidade.",
             )
         raise Http404
-    return unidade
+    return objeto
+
+
+def unidade_visivel_ou_404(request, unidade_id):
+    """Busca uma unidade que quem fez o pedido pode ver (veja objeto_visivel_ou_404)."""
+    return objeto_visivel_ou_404(request, Unidade.objects.all(), unidade_id, caminho="pk")
