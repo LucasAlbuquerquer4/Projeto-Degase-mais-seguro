@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Início{% endblock %} · Profetas do Plantão</title>
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+</head>
+<body>
+  {% if ambiente != "producao" %}
+  <div class="faixa-ambiente" role="note">Ambiente de {{ ambiente }}: use só dados fictícios.</div>
+  {% endif %}
+  <header class="topo">
+    <a class="marca" href="{% url 'inicio' %}">Profetas do Plantão</a>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'sair' %}" class="form-sair">
+      {% csrf_token %}
+      <span class="quem">{{ user.get_full_name|default:user.username }}</span>
+      <button type="submit" class="botao-secundario">Sair</button>
+    </form>
+    {% endif %}
+  </header>
+  <main class="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

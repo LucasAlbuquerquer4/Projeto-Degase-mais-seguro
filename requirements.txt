@@ -1,0 +1,5 @@
+# Programas de que o sistema precisa (produção e desenvolvimento).
+Django==5.2.20
+django-environ==0.14.0
+psycopg[binary]==3.3.10
+tzdata==2026.6

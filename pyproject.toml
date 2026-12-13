@@ -1,0 +1,6 @@
+# Configuração dos testes automáticos (pytest).
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.teste"
+python_files = ["test_*.py"]
+addopts = ["--strict-markers", "-ra"]

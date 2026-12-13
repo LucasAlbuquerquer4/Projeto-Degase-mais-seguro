@@ -1,0 +1,51 @@
+# O que o git nunca guarda (regra 7 do CLAUDE.md).
+# Há um teste automático (config/tests/test_segredos.py) que confere esta lista.
+
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+
+# Bancos de dados
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.sql
+*.dump
+
+# Backups
+backups/
+backup/
+*.bak
+*.backup
+
+# Exportações e planilhas (CSV só entra se for exemplo fictício, na pasta exemplos/)
+exportacoes/
+*.csv
+!exemplos/*.csv
+*.xls
+*.xlsx
+*.ods
+
+# Logs
+*.log
+logs/
+
+# Python e ferramentas
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Arquivos gerados pelo Django
+staticfiles/
+media/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

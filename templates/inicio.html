@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Olá, {{ user.get_full_name|default:user.username }}.</h1>
+  <p>Hoje é {% now "DATETIME_FORMAT" %} (horário de Brasília).</p>
+  <p>O sistema está em construção. As funções vão entrar passo a passo, na ordem do requisitos.md.</p>
+</section>
+{% endblock %}

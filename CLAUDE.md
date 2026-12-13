@@ -1,0 +1,68 @@
+# Profetas do Plantão: regras do projeto
+
+## O que é este projeto
+
+Sistema web para as unidades de internação do DEGASE/RJ (sistema socioeducativo do Rio de Janeiro). Ele põe em prática, em três fases, o pilar de antecipação da segurança socioeducativa:
+
+1. **Fase 1:** passagem de plantão padronizada nos 17 tópicos do Livro de Ocorrências (Portaria DEGASE 853/2020, Anexo III), mais um tópico novo, "Clima da ala", e registro central de intercorrências feito pelo operador da central de câmeras (DIMON/Hórus) e confirmado pelo coordenador de plantão.
+2. **Fase 2:** checklist de sinais de tensão por ala, com índice de 0 a 100 que só a direção da unidade e a COOSINT veem.
+3. **Fase 3:** índice e protocolo por faixa para o plantão, fichas de convivência por código e sinais automáticos de composição da ala.
+
+Cada unidade tem a sua fase, e o sistema liga as funções conforme ela.
+
+A especificação completa está em `requisitos.md`. Leia esse arquivo antes de qualquer tarefa e siga a numeração das seções dele.
+
+## Quem está programando com você
+
+O dono do projeto é servidor do DEGASE e **não é programador**. Por isso:
+
+- Explique cada passo em português simples, sem jargão. Quando um termo técnico for inevitável, explique em uma frase.
+- Trabalhe em passos pequenos. No fim de cada passo, diga o que mudou, como testar no navegador e qual é o próximo passo.
+- Antes de qualquer mudança grande, apresente um plano curto e espere a aprovação.
+- Se algo em `requisitos.md` estiver ambíguo ou contraditório, pergunte em vez de supor.
+- No fim de cada passo: rode todos os testes, corrija o que falhar e faça um commit no git com mensagem em português.
+- Nunca diga que algo está pronto sem ter rodado os testes.
+
+## Regras que nunca podem ser quebradas
+
+1. **Só dados fictícios.** Nunca peça, aceite, leia, importe ou armazene dados reais de adolescentes, servidores ou unidades. Se o usuário colar ou apontar dados que pareçam reais (nomes de pessoas, números de processo, CPF, endereço, exportação do SIIAD ou de qualquer banco do DEGASE), pare e avise que isso não pode ser feito aqui. A conexão com dados reais é feita pela TI do DEGASE no servidor oficial, fora do Claude Code (ECA, art. 143; LGPD, arts. 6º, 14 e 46; Código Penal, art. 325).
+2. **Nenhum nome de adolescente no sistema.** Adolescentes aparecem só por código aleatório. A tabela que liga código e nome fica com a equipe técnica, fora do sistema.
+3. **Nada se apaga.** Registros de intercorrência, passagens de plantão e checklists não podem ser apagados. Depois de confirmados, não podem ser editados: correção entra como adendo, com autor, data e hora.
+4. **Tudo é auditado.** Criação, classificação, confirmação, adendo e consulta de fichas geram registro de auditoria (quem, o quê, quando), que também não pode ser apagado.
+5. **O índice mede a ala, nunca uma pessoa.** Não crie nota, ranking, "periculosidade" ou qualquer pontuação individual de adolescente.
+6. **Permissão em tudo.** Toda tela, formulário e endpoint confere perfil e unidade do usuário, como manda a seção 2 do `requisitos.md`. Cada regra de permissão tem teste.
+7. **Segredos fora do código.** Senhas, chaves e endereços de banco ficam em variáveis de ambiente. Nunca faça commit de `.env`, bancos de dados, backups ou exportações.
+8. **Logs sem dados pessoais.**
+
+## Tecnologia
+
+- Python 3.12 ou mais novo, Django (a versão LTS mais recente), PostgreSQL em produção e SQLite no desenvolvimento.
+- Telas com templates do Django, HTMX para atualizar partes da página e CSS simples. Tudo precisa funcionar bem no celular, porque agentes e coordenadores usam o sistema no plantão.
+- Testes com pytest e pytest-django.
+- Docker e docker compose para a TI instalar.
+- Interface toda em português do Brasil, datas em dd/mm/aaaa e fuso de Brasília (America/Sao_Paulo).
+
+Não troque a tecnologia sem o dono do projeto pedir. Se a TI do DEGASE exigir outra, a organização em módulos e as regras acima continuam valendo.
+
+## Organização do código
+
+- Um app Django por módulo: `cadastros`, `plantao`, `intercorrencias`, `sinais`, `fichas`, `relatorios`, `auditoria`, `integracoes`.
+- Regras de cálculo (índice, faixas, gatilho, composição da ala, métricas) ficam em funções puras, separadas das telas, com testes próprios.
+- Integrações (Central de Vagas, SIIAD, Hórus, INMET) são interfaces com implementação fictícia. A implementação real é trabalho da TI e fica documentada em `docs/integracoes.md`.
+- Dados fictícios são criados por um comando próprio, que pode ser rodado de novo a qualquer momento.
+
+## Comandos
+
+Mantenha esta seção atualizada sempre que algo mudar.
+
+Todos os comandos rodam na pasta do projeto, com o ambiente virtual ativado (a "caixa" onde ficam os programas do projeto). Para ativar: `. .venv/bin/activate` no Linux e no Mac, ou `.venv\Scripts\activate` no Windows.
+
+- Instalar dependências: `python3 -m venv .venv`, ativar o ambiente virtual e rodar `pip install -r requirements-dev.txt`
+- Configurar (opcional no desenvolvimento): copiar `.env.example` para `.env`. Sem `.env`, o sistema usa SQLite e uma chave só de desenvolvimento.
+- Preparar o banco de desenvolvimento: `python manage.py migrate`
+- Rodar o sistema: `python manage.py runserver` e abrir http://127.0.0.1:8000 no navegador
+- Rodar os testes: `pytest`
+- Recriar os dados fictícios: (ainda não existe; vem num próximo passo)
+- Usuários de teste: (ainda não existem; vêm com o comando de dados fictícios)
+
+Configurações por ambiente ficam em `config/settings/`: `desenvolvimento.py` (padrão do `manage.py`), `teste.py` (usado pelo `pytest`) e `producao.py` (padrão do servidor; exige as variáveis do `.env.example`).
