@@ -73,6 +73,20 @@ def test_producao_exige_postgresql():
     assert "PostgreSQL" in resultado.stderr
 
 
+def test_producao_le_o_numero_de_proxies_da_auditoria():
+    codigo = "import config.settings.producao as p; print(p.NUMERO_DE_PROXIES)"
+    sem_proxy = _rodar(["-c", codigo], _producao_ficticia())
+    assert sem_proxy.returncode == 0, sem_proxy.stderr
+    assert sem_proxy.stdout.strip() == "0"
+
+    com_proxy = _rodar(["-c", codigo], _producao_ficticia(DJANGO_NUMERO_DE_PROXIES="1"))
+    assert com_proxy.stdout.strip() == "1"
+
+    negativo = _rodar(["-c", codigo], _producao_ficticia(DJANGO_NUMERO_DE_PROXIES="-1"))
+    assert negativo.returncode != 0
+    assert "não pode ser negativo" in negativo.stderr
+
+
 def test_producao_passa_na_verificacao_de_seguranca_do_django():
     resultado = _rodar(
         ["manage.py", "check", "--deploy", "--fail-level", "WARNING"],

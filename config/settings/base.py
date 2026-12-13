@@ -54,6 +54,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Registra na auditoria quem tentou abrir tela sem permissão (seção 12).
+    "auditoria.middleware.AuditoriaDeAcessoNegado",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -89,6 +91,11 @@ LOGOUT_REDIRECT_URL = "entrar"
 # A sessão expira depois de 30 minutos sem uso: cada acesso renova o prazo.
 SESSION_COOKIE_AGE = 30 * 60
 SESSION_SAVE_EVERY_REQUEST = True
+
+# Quantos proxies (servidores intermediários, como o que faz o HTTPS) ficam
+# na frente do sistema. A auditoria usa isso para achar o endereço de rede
+# (IP) de quem acessou. Fora da produção, nenhum.
+NUMERO_DE_PROXIES = 0
 
 # Senha forte: pelo menos 12 caracteres, não pode ser comum, só números
 # nem parecida com os dados do próprio usuário.

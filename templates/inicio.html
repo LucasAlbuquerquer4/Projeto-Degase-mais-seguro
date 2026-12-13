@@ -19,8 +19,11 @@
     <dd>{{ alcance }}</dd>
     {% endif %}
   </dl>
-  {% if pode_administrar %}
-  <p><a class="botao" href="{% url 'admin:index' %}">Abrir a área de administração</a></p>
+  {% if pode_administrar or pode_ver_auditoria %}
+  <p class="botoes">
+    {% if pode_administrar %}<a class="botao" href="{% url 'admin:index' %}">Abrir a área de administração</a>{% endif %}
+    {% if pode_ver_auditoria %}<a class="botao" href="{% url 'auditoria:lista' %}">Ver a auditoria</a>{% endif %}
+  </p>
   {% endif %}
   <p>O sistema está em construção. As funções vão entrar passo a passo, na ordem do requisitos.md.</p>
 </section>

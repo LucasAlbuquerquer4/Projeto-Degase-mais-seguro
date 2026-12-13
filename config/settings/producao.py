@@ -57,6 +57,12 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 if env.bool("DJANGO_ATRAS_DE_PROXY_HTTPS", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# Quantos proxies ficam na frente do sistema. Com 1 ou mais, a auditoria lê
+# o endereço de rede (IP) de quem acessou no cabeçalho X-Forwarded-For.
+NUMERO_DE_PROXIES = env.int("DJANGO_NUMERO_DE_PROXIES", default=0)
+if NUMERO_DE_PROXIES < 0:
+    raise ImproperlyConfigured("DJANGO_NUMERO_DE_PROXIES não pode ser negativo.")
+
 # Pôr o endereço na lista de pré-carga dos navegadores (HSTS preload) é
 # decisão da TI do DEGASE para o domínio inteiro, e difícil de desfazer.
 # Por isso fica desligado e o aviso correspondente é silenciado.

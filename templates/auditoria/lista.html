@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block titulo %}Auditoria{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+  <h1>Auditoria</h1>
+  <p>
+    {% if todas_as_unidades %}Registros de todas as unidades.{% else %}Registros da {{ user.unidade.nome }}.{% endif %}
+    Quem fez o quê, quando e de qual computador. Ninguém pode alterar nem apagar estes registros.
+  </p>
+
+  <form method="get" action="{% url 'auditoria:lista' %}" class="filtros">
+    {% if filtro.errors %}
+    <div class="erro" role="alert">
+      {{ filtro.non_field_errors }}
+      {% for campo in filtro %}{% for erro in campo.errors %}<p>{{ campo.label }}: {{ erro }}</p>{% endfor %}{% endfor %}
+    </div>
+    {% endif %}
+    <div class="campos-do-filtro">
+      <div>
+        <label for="{{ filtro.de.id_for_label }}">{{ filtro.de.label }}</label>
+        {{ filtro.de }}
+      </div>
+      <div>
+        <label for="{{ filtro.ate.id_for_label }}">{{ filtro.ate.label }}</label>
+        {{ filtro.ate }}
+      </div>
+      <div>
+        <label for="{{ filtro.acao.id_for_label }}">{{ filtro.acao.label }}</label>
+        {{ filtro.acao }}
+      </div>
+    </div>
+    <div class="acoes-do-filtro">
+      <button type="submit">Filtrar</button>
+      <a href="{% url 'auditoria:lista' %}">Limpar filtros</a>
+    </div>
+  </form>
+
+  <p class="contagem">
+    {% with total=pagina.paginator.count %}{{ total }} registro{{ total|pluralize }} encontrado{{ total|pluralize }}.{% endwith %}
+  </p>
+
+  <ol class="registros">
+    {% for registro in pagina %}
+    <li class="registro">
+      <p class="registro-topo">
+        <strong>{{ registro.get_acao_display }}</strong>
+        <time datetime="{{ registro.data_hora|date:'c' }}">{{ registro.data_hora|date:"d/m/Y H:i:s" }}</time>
+      </p>
+      <dl class="dados">
+        <dt>Quem</dt>
+        <dd>
+          {% if registro.usuario %}
+          {{ registro.usuario.nome }} ({{ registro.usuario.identificacao_funcional }}){% if registro.perfil %}, {{ registro.get_perfil_display }}{% endif %}
+          {% else %}
+          Não identificado (ainda não tinha entrado)
+          {% endif %}
+        </dd>
+        {% if registro.objeto_descricao %}
+        <dt>Sobre</dt>
+        <dd>{{ registro.objeto_tipo|capfirst }}: {{ registro.objeto_descricao }}</dd>
+        {% endif %}
+        {% if registro.detalhe %}
+        <dt>Detalhe</dt>
+        <dd>{{ registro.detalhe }}</dd>
+        {% endif %}
+        {% if todas_as_unidades %}
+        <dt>Unidade</dt>
+        <dd>{{ registro.unidade.nome|default:"Nenhuma" }}</dd>
+        {% endif %}
+        <dt>IP</dt>
+        <dd>{{ registro.ip|default:"Não informado" }}</dd>
+      </dl>
+    </li>
+    {% empty %}
+    <li class="registro">Nenhum registro encontrado.</li>
+    {% endfor %}
+  </ol>
+
+  {% if pagina.has_other_pages %}
+  <nav class="paginacao" aria-label="Páginas da auditoria">
+    {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">‹ Mais recentes</a>{% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}">Mais antigos ›</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

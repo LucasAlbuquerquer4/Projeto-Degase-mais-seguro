@@ -16,7 +16,10 @@ As regras ficam em funções simples, testadas uma a uma.
 from functools import wraps
 
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404
+from django.http import Http404
+
+from auditoria.models import Acao
+from auditoria.registro import registrar
 
 from .models import Unidade
 from .perfis import PERFIS_DE_UNIDADE, PERFIS_SEM_UNIDADE, Perfil
@@ -96,11 +99,22 @@ def filtrar_por_unidade(usuario, consulta, caminho="unidade"):
     return consulta.filter(**{f"{caminho}__in": unidades_visiveis(usuario)})
 
 
-def unidade_visivel_ou_404(usuario, unidade_id):
+def unidade_visivel_ou_404(request, unidade_id):
     """
-    Busca uma unidade que o usuário pode ver.
+    Busca uma unidade que quem fez o pedido pode ver.
 
     Unidade de fora do seu alcance responde "não encontrada" (erro 404),
-    sem revelar se ela existe.
+    sem revelar se ela existe. Se ela existe, a tentativa vai para a
+    auditoria como acesso negado.
     """
-    return get_object_or_404(unidades_visiveis(usuario), pk=unidade_id)
+    unidade = unidades_visiveis(request.user).filter(pk=unidade_id).first()
+    if unidade is None:
+        if Unidade.objects.filter(pk=unidade_id).exists():
+            registrar(
+                Acao.ACESSO_NEGADO,
+                request=request,
+                tela=request.path,
+                detalhe="Tentou abrir dados de outra unidade.",
+            )
+        raise Http404
+    return unidade

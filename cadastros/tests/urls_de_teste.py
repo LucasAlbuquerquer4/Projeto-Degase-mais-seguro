@@ -19,7 +19,7 @@ def tela_do_coordenador_e_da_direcao(request):
 
 @perfis_permitidos(*TODOS_OS_PERFIS)
 def tela_de_uma_unidade(request, unidade_id):
-    unidade = unidade_visivel_ou_404(request.user, unidade_id)
+    unidade = unidade_visivel_ou_404(request, unidade_id)
     return HttpResponse(unidade.nome)
 
 

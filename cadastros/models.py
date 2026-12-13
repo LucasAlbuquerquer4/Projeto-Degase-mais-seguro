@@ -58,6 +58,9 @@ class Unidade(models.Model):
     def __str__(self):
         return self.nome
 
+    def descricao_para_auditoria(self):
+        return self.nome
+
     def definir_fase(self, fase, autor, processo_sei):
         """
         Define a fase (no cadastro) ou muda a fase da unidade.
@@ -118,6 +121,9 @@ class Ala(models.Model):
     def __str__(self):
         return f"{self.nome} ({self.unidade})"
 
+    def descricao_para_auditoria(self):
+        return str(self)
+
 
 class Alojamento(models.Model):
     ala = models.ForeignKey(
@@ -138,6 +144,9 @@ class Alojamento(models.Model):
 
     def __str__(self):
         return f"Alojamento {self.identificacao}"
+
+    def descricao_para_auditoria(self):
+        return f"Alojamento {self.identificacao}, {self.ala}"
 
 
 class Camera(models.Model):
@@ -178,6 +187,9 @@ class Camera(models.Model):
     def __str__(self):
         return f"{self.codigo} ({self.local})"
 
+    def descricao_para_auditoria(self):
+        return f"{self.codigo} ({self.unidade})"
+
     @property
     def local(self):
         """O local que a câmera cobre: a ala ou a área."""
@@ -207,6 +219,9 @@ class PontoCego(models.Model):
 
     def __str__(self):
         return self.descricao
+
+    def descricao_para_auditoria(self):
+        return f"{self.descricao} ({self.unidade})"
 
 
 class UsuarioManager(BaseUserManager):
@@ -292,6 +307,10 @@ class Usuario(AbstractBaseUser):
     def __str__(self):
         return f"{self.nome} ({self.identificacao_funcional})"
 
+    def descricao_para_auditoria(self):
+        """Na auditoria, o usuário aparece pela identificação funcional, sem o nome."""
+        return self.identificacao_funcional
+
     def clean(self):
         super().clean()
         if self.perfil in PERFIS_DE_UNIDADE and self.unidade_id is None:
@@ -353,3 +372,36 @@ class MudancaDeFase(SoCresce):
         if self.fase_anterior is None:
             return f"Fase {self.fase_nova} definida no cadastro"
         return f"Fase {self.fase_anterior} para fase {self.fase_nova}"
+
+
+class ControleDeEntrada(models.Model):
+    """
+    Senhas erradas seguidas e bloqueio da entrada (seção 12).
+
+    Conta pela identificação digitada, exista ela ou não: assim o sistema se
+    comporta igual nos dois casos e não dá pista a quem tenta adivinhar.
+    A identificação digitada não é guardada, só um código embaralhado dela
+    (a chave), porque às vezes a pessoa digita a senha no campo errado.
+    As regras ficam em cadastros/entrada.py.
+    """
+
+    chave = models.CharField("chave", max_length=64, unique=True)
+    usuario = models.ForeignKey(
+        Usuario,
+        verbose_name="usuário",
+        on_delete=models.PROTECT,
+        related_name="+",
+        null=True,
+        blank=True,
+        help_text="Preenchido quando a identificação digitada é de um usuário cadastrado.",
+    )
+    falhas_seguidas = models.PositiveSmallIntegerField("senhas erradas seguidas", default=0)
+    bloqueada_ate = models.DateTimeField("entrada bloqueada até", null=True, blank=True)
+    atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "controle de entrada"
+        verbose_name_plural = "controles de entrada"
+
+    def __str__(self):
+        return f"Controle de entrada nº {self.pk}"

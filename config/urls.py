@@ -8,7 +8,7 @@ própria trava: só o Administrador (TI) entra (cadastros/admin_site.py).
 
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 
 from cadastros.forms import FormularioEntrar
 from cadastros.perfis import TODOS_OS_PERFIS
@@ -28,5 +28,6 @@ urlpatterns = [
         perfis_permitidos(*TODOS_OS_PERFIS)(auth_views.LogoutView.as_view()),
         name="sair",
     ),
+    path("auditoria/", include("auditoria.urls")),
     path("administracao/", admin.site.urls),
 ]

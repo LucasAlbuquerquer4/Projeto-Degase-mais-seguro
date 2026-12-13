@@ -12,6 +12,8 @@ Cada unidade tem a sua fase, e o sistema liga as funções conforme ela.
 
 A especificação completa está em `requisitos.md`. Leia esse arquivo antes de qualquer tarefa e siga a numeração das seções dele.
 
+As respostas do dono do projeto a dúvidas sobre o `requisitos.md`, e as escolhas feitas durante a construção, ficam em `docs/decisoes.md`. Leia esse arquivo também: ele vale junto com o `requisitos.md`.
+
 ## Quem está programando com você
 
 O dono do projeto é servidor do DEGASE e **não é programador**. Por isso:
@@ -72,5 +74,7 @@ Todos os comandos rodam na pasta do projeto, com o ambiente virtual ativado (a "
   - `agente.u2`, `coordenador.u2`, `direcao.u2`: Unidade Fictícia 2 (fase 2)
 - Criar o primeiro Administrador (TI) num banco novo, sem dados fictícios: `python manage.py createsuperuser`
 - Área de administração (só o Administrador): http://127.0.0.1:8000/administracao/
+- Auditoria (o Administrador vê todas as unidades; a direção, só a sua): http://127.0.0.1:8000/auditoria/
+- Desbloquear a entrada de alguém antes dos 15 minutos: na área de administração, abrir Usuários, marcar a pessoa e escolher a ação "Desbloquear a entrada dos usuários selecionados".
 
 Configurações por ambiente ficam em `config/settings/`: `desenvolvimento.py` (padrão do `manage.py`), `teste.py` (usado pelo `pytest`) e `producao.py` (padrão do servidor; exige as variáveis do `.env.example`).

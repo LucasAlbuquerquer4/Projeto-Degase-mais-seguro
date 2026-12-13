@@ -197,3 +197,73 @@ a.botao {
 a.botao:hover {
   background: var(--cor-principal-escura);
 }
+
+/* Filtros de uma lista (como na auditoria). */
+.filtros {
+  margin: 1rem 0;
+}
+
+.campos-do-filtro {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+}
+
+@media (min-width: 40rem) {
+  .campos-do-filtro {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.acoes-do-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.contagem {
+  font-weight: 600;
+}
+
+/* Lista de registros, um embaixo do outro: funciona bem no celular. */
+.registros {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registro {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.registro-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.registro .dados {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+/* Fileira de botões que quebra de linha no celular. */
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
