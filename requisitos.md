@@ -2,7 +2,7 @@
 
 Este documento descreve o sistema que será construído. As seções são numeradas porque os comandos do guia apontam para elas. Base normativa: Portaria DEGASE 853/2020 (Plano Operacional de Segurança Socioeducativa, POSS), Protocolo Operacional Padrão (POP) do DEGASE, ECA (Lei 8.069/1990), Lei do SINASE (Lei 12.594/2012) e LGPD (Lei 13.709/2018).
 
-**Versão 2, de 13/12/2026.** A passagem de plantão (seção 4) foi reescrita com o Anexo III do POSS e o item "Passagem de Plantão" do POP, e ganhou a relação de socioeducandos da unidade (seção 4.2). Esta versão já incorpora as decisões do `docs/decisoes.md` até o passo 5. Decisões novas continuam indo para o `docs/decisoes.md`.
+**Versão 2, de 13/12/2026.** A passagem de plantão (seção 4) foi reescrita com o Anexo III do POSS e o item "Passagem de Plantão" do POP, e ganhou a relação de socioeducandos da unidade (seção 4.2), a separação por ala e alojamento, a impressão para colar no Livro (seção 4.8) e os relatos do plantão (seção 4.10). Esta versão já incorpora as decisões do `docs/decisoes.md` até o passo 5. Decisões novas continuam indo para o `docs/decisoes.md`.
 
 ## 1. Objetivo
 
@@ -20,7 +20,7 @@ As funções são ligadas por fase, unidade por unidade (seção 3):
 
 | Perfil | Pode | Não pode |
 | --- | --- | --- |
-| Agente de plantão | Ver a passagem e a relação de socioeducandos da sua unidade; registrar movimentações (seção 4.3), atividades internas e revistas no plantão aberto; na fase 3, ver o índice das alas; preencher o checklist "Clima da ala" do seu plantão | Ver fichas; classificar ou confirmar registros; fazer passo ou recebo |
+| Agente de plantão | Ver a passagem e a relação de socioeducandos da sua unidade; registrar movimentações (seção 4.3), atividades internas e revistas e escrever relatos do plantão (tópico 16) no plantão aberto; na fase 3, ver o índice das alas; preencher o checklist "Clima da ala" do seu plantão | Ver fichas; classificar ou confirmar registros; fazer passo ou recebo |
 | Coordenador de plantão | Tudo o que o agente pode; abrir o primeiro plantão da unidade; preencher e conferir a passagem; fazer passo e recebo; anular movimentação com motivo; classificar e confirmar intercorrências da sua unidade; abrir registro quando a central estiver indisponível; registrar a ação tomada | Apagar qualquer coisa; ver fichas |
 | Operador da central (DIMON) | Abrir registro de intercorrência de qualquer unidade; informar câmeras e trecho de vídeo; ver o painel geral | Classificar ou confirmar no lugar do coordenador; ver fichas, passagens ou nomes de adolescentes |
 | Equipe técnica | Criar, revisar e arquivar fichas por código da sua unidade; registrar grupos, rixas e movimentação entre alas; ver os registros de intercorrência da sua unidade e incluir, por adendo, os códigos dos internos envolvidos | Ver o plantão, a passagem ou a relação de socioeducandos; alterar o texto dos registros |
@@ -33,7 +33,7 @@ Cada usuário tem um perfil. Agente, coordenador, equipe técnica e direção fi
 
 ## 3. Cadastros
 
-- **Unidade:** nome, município (para o cabeçalho da passagem), tipo (internação, internação provisória, semiliberdade), capacidade, ativa, fase do piloto (1, 2 ou 3) e escala do plantão: duração em horas (de 1 a 48) e nome livre do regime (por exemplo, 24x72), que serve só para exibição. Cada mudança de fase guarda data, autor e o número do processo SEI que a autorizou.
+- **Unidade:** nome, município (para o cabeçalho da passagem), tipo (internação, internação provisória, semiliberdade), capacidade, ativa, fase do piloto (1, 2 ou 3) escala do plantão: duração em horas (de 1 a 48) e nome livre do regime (por exemplo, 24x72), que serve só para exibição; tamanho da página do Livro de Ocorrências da unidade, em centímetros (largura e altura), para a impressão caber nele (seção 4.8); e se a impressão inclui a relação nominal por alojamento (padrão: não). Cada mudança de fase guarda data, autor e o número do processo SEI que a autorizou.
 - **Ala:** unidade, nome, capacidade.
 - **Alojamento:** ala, identificação, capacidade.
 - **Câmera:** unidade, código, local que cobre (ala ou área), ativa.
@@ -70,6 +70,7 @@ O Anexo III identifica o socioeducando nos tópicos 9, 11 e 14, e o art. 16, XVI
 - **Nunca entram:** data de nascimento, documentos pessoais, número de processo, ato infracional, medida, grupo, facção, saúde, família ou foto.
 - **Quem vê:** agente, coordenador e direção da própria unidade. Os outros perfis veem só quantidades.
 - **Quem altera:** ninguém edita a relação diretamente. Ela muda só pelas movimentações da seção 4.3. A direção pode corrigir um nome, com motivo, e o nome anterior fica guardado.
+- **Organização:** a relação aparece separada por ala e, dentro de cada ala, por alojamento, com o total de cada alojamento, de cada ala e da unidade. Quem está fora da unidade aparece no fim, com o alojamento de origem e o motivo.
 - **Desligado:** sai da relação ativa e fica arquivado. Nada se apaga.
 - **Sem ligação com as fichas:** nenhuma tabela, campo ou tela liga um nome a um código de ficha (seção 7). Nenhuma tela, impressão ou exportação mostra nome e código juntos.
 - **Nome só por seleção:** em campo de texto livre nunca se escreve nome. Para identificar um adolescente, o usuário escolhe da relação. Assim o nome fica num lugar só e pode ser anonimizado quando vencer o prazo de guarda (seção 12).
@@ -98,20 +99,20 @@ A passagem segue os 17 tópicos do Anexo III, na ordem, mais o tópico 18, criad
 | --- | --- | --- |
 | 1. Cabeçalho | Unidade, município e data | Automático |
 | 2. Assunção de plantão | Coordenador (nome, cargo e identificação funcional), turma, hora de assunção e efetivo de adolescentes, na unidade e fora dela | Recebo e relação; o coordenador confere |
-| 3. Confere matinal | Quantidade por alojamento | Relação (esperado); o coordenador informa o contado (seção 4.5) |
+| 3. Confere matinal | Por ala e, dentro dela, por alojamento: quantidade de cada alojamento, total da ala e total da unidade | Relação (esperado); o coordenador informa o contado (seção 4.5) |
 | 4. Equipe de serviço | 4.1 plantão, com nome, identificação e escala, inclusive diaristas com horário; 4.2 RAS; 4.3 equipe administrativa (RH, SETEC, equipe técnica, saúde, educação física e outros), por função e nome | Último plantão da mesma turma ou, se não houver, o quadro da turma; o coordenador ajusta |
 | 5. Identificação | Agentes sem identificação e o motivo | Vem como "todos com identificação"; um toque confirma |
 | 6. Uniforme | Agentes sem uniforme e o motivo | Vem como "todos com uniforme"; um toque confirma |
 | 7. Alteração de plantão | Folga, dispensa, falta, atraso (com hora de chegada), permuta (com quem), férias e licença, por servidor | Vem como "sem alteração"; o coordenador inclui o que houver |
 | 8. Escala de postos | Posto, servidor e horário, no diurno e no noturno, com os dois grupos de revezamento noturno (22h às 2h e 2h às 6h) | Último plantão da mesma turma; o coordenador ajusta |
-| 9. Troca de alojamento | Socioeducando, alojamento anterior, alojamento atual e motivo | Movimentações (seção 4.3) |
+| 9. Troca de alojamento | Socioeducando, ala e alojamento anteriores, ala e alojamento atuais e motivo | Movimentações (seção 4.3) |
 | 10. Atividades internas | Uma por linha: tipo (atendimento médico, enfermagem, odontologia, escola, atendimento técnico, oficina, esporte, outra), horário, ala ou alojamento, quantidade e, quando precisar, os socioeducandos | Registradas na hora por agente ou coordenador |
 | 11. Encaminhamentos e atividades externas | Viatura, condutor, escolta, socioeducandos, local, saída e retorno | Movimentações (seção 4.3) |
-| 12. Confere noturno | Quantidade final por alojamento, mais os que estão fora (hospital e outros) | Relação (esperado); o coordenador informa o contado (seção 4.5) |
+| 12. Confere noturno | Por ala e, dentro dela, por alojamento, com os totais, mais os que estão fora (hospital e outros) | Relação (esperado); o coordenador informa o contado (seção 4.5) |
 | 13. Revista | Horário, alojamentos revistados e resultado ("nada encontrado" ou o material encontrado, descrito sem nomes) | Registrada na hora por agente ou coordenador |
 | 14. Recebimento e desligamento | Os campos da seção 4.3 | Movimentações (seção 4.3) |
 | 15. Material carga | Item, quantidade, funcionamento e danos | Passagem anterior; conferido item por item (seção 4.5) |
-| 16. Ocorrências diversas | 16.1 disciplinares e 16.2 policiais: lista automática dos registros centrais do plantão (seção 5). Para cada registro, o coordenador pode indicar os socioeducandos envolvidos, pela relação; essa indicação fica só na passagem, nunca no registro central. Ocorrência sem registro central, com justificativa. "Fatos relevantes do plantão": texto livre, sem nomes | Registros centrais; o coordenador completa |
+| 16. Ocorrências diversas | 16.1 disciplinares e 16.2 policiais: lista automática dos registros centrais do plantão (seção 5). Para cada registro, o coordenador pode indicar os socioeducandos envolvidos, pela relação; essa indicação fica só na passagem, nunca no registro central. Ocorrência sem registro central, com justificativa. "Relatos do plantão": cada agente ou coordenador escreve o seu (seção 4.10) | Registros centrais e relatos; o coordenador completa |
 | 17. Passagem de plantão | Conferência conjunta, pendências e orientações da coordenação, passo e recebo (seções 4.5 e 4.6) | O texto formal é montado sozinho |
 | 18. Clima da ala | Fase 1: texto curto por ala, até 500 caracteres, sem nomes. Desde a fase 2: o checklist da seção 6 | Coordenador ou agente |
 
@@ -120,12 +121,13 @@ Regras:
 - Permuta: o sistema conta as permutas de cada servidor no mês e avisa a partir da 4ª, porque o POSS permite até 3 por mês, com assinatura do coordenador.
 - Atraso: a tela lembra que o atraso é comunicado na hora e que o servidor do plantão anterior fica no posto até ser substituído (POP).
 - Tópicos 9, 10, 11, 13, 14 e 16 sem nenhum registro mostram "Nada a registrar neste plantão".
+- Ala e alojamento: em toda tela e na impressão, o que é contado ou listado por lugar (relação, conferes, conferência, trocas, revistas e clima da ala) aparece separado por ala e, dentro de cada ala, por alojamento, na ordem do cadastro.
 
 ### 4.5 Conferência conjunta
 
 O POP manda que a passagem seja presencial e que a equipe que sai e a que chega confiram juntas os adolescentes e o material. A equipe que sai só deixa o serviço depois da conferência concluída.
 
-- **Adolescentes:** por alojamento, o sistema mostra quantos a relação espera, e o coordenador informa quantos contou. Quando bate, basta um toque.
+- **Adolescentes:** separado por ala e, dentro de cada ala, por alojamento, o sistema mostra quantos a relação espera, e o coordenador informa quantos contou. Quando bate, basta um toque por ala.
 - **Diferença na contagem:** o passo fica travado até o coordenador explicar a diferença. A direção recebe um aviso na hora, porque pode ser evasão ou erro de registro. Vale também para os conferes matinal e noturno (tópicos 3 e 12).
 - **Integridade física:** conferida, sim ou não. Se houver adolescente com lesão ou queixa, o coordenador o escolhe da relação e escreve a observação, sem nomes no texto.
 - **Material:** item por item, a quantidade e o estado vêm da passagem anterior. O coordenador confirma ou informa a diferença. Diferença vira alerta ao coordenador na hora (POP: a falta de material é comunicada imediatamente).
@@ -158,24 +160,43 @@ Nada que já está no sistema é digitado de novo.
 | 9, 11 e 14 | Movimentações |
 | 10 e 13 | Registros feitos na hora |
 | 15 | Passagem anterior |
-| 16 | Registros centrais de intercorrência |
+| 16 | Registros centrais de intercorrência e relatos do plantão (seção 4.10) |
 | 17 | Conferências e texto formal montado sozinho |
 
 - O efetivo de adolescentes e os conferes já não dependem do plantão anterior: vêm da relação, que está sempre atualizada.
 - As pendências e orientações da coordenação aparecem no alto da página do plantão seguinte.
 - Antes de liberar o passo, o sistema mostra a lista do que ainda falta.
 
-### 4.8 Versão para impressão
+### 4.8 Versão para impressão, para colar no Livro
 
-- Folha A4, com letra legível, todos os tópicos na ordem do Anexo III. O tópico 18 sai antes do bloco de assinaturas do tópico 17.
-- Nome de adolescente só nos tópicos 9, 10, 11, 14 e 16 e na conferência, como no Livro.
-- Rodapé: "Gerado pelo sistema Profetas do Plantão. A assinatura no Livro de Ocorrências continua obrigatória.", com o número do plantão e a data e hora da impressão.
-- Cada impressão vai para a auditoria (quem, quando e qual plantão), sem o conteúdo.
+A passagem é impressa para ser colada no Livro de Ocorrências e assinada ali.
+
+- **Tamanho:** a folha cabe na página do Livro da unidade (seção 3). O sistema imprime em papel A4, com uma linha tracejada de corte no tamanho da página do Livro menos 1 cm de cada lado. Nada passa da linha. Sem o tamanho cadastrado, vale A4 com margens de 2 cm.
+- **Cada folha:** unidade, data, número do plantão e "Folha X de Y" no alto, para as folhas não se misturarem; na borda, a frase "Rubrique cruzando a borda desta folha e a página do Livro".
+- **Ordem:** todos os tópicos na ordem do Anexo III. Os tópicos 3, 12 e a conferência saem como uma tabela por ala, com uma linha por alojamento e o total da ala embaixo. O tópico 18 e os relatos do plantão saem antes do bloco de assinaturas.
+- **Espaço para escrever à mão:** antes das assinaturas, um quadro pautado "Anotações do plantão, à mão", com meia página. O tamanho do quadro pode ser aumentado para uma página inteira na hora de imprimir. O que for escrito ali fica só no papel.
+- **Assinaturas:** na última folha, o texto formal do tópico 17 e as linhas "PASSO" e "RECEBO", com nome, cargo e identificação já impressos e espaço para assinar.
+- **Quando imprimir:** a versão para colar sai depois do recebo, com a hora e o nome de quem recebeu. Antes disso, a impressão sai marcada em todas as folhas: "Versão provisória: não colar no Livro".
+- **Legível em qualquer impressora:** letra de no mínimo 10 pontos, preto e branco, sem fundo colorido.
+- **Nomes:** nome de adolescente só nos tópicos 9, 10, 11, 14 e 16 e na conferência, como no Livro. A relação nominal por alojamento só sai se a unidade tiver escolhido isso no cadastro (seção 3).
+- **Rodapé:** "Gerado pelo sistema Profetas do Plantão. A assinatura no Livro de Ocorrências continua obrigatória."
+- Cada impressão vai para a auditoria (quem, quando, qual plantão e se foi provisória), sem o conteúdo.
 
 ### 4.9 Textos livres
 
 - Todo campo de texto livre mostra o aviso "Não escreva nome, apelido ou dado de adolescente."
-- Limites: inconsistência, ressalva, motivo de receber sem o passo e observações, até 1.000 caracteres; pendências e orientações, adendo e fatos relevantes, até 2.000; clima da ala, até 500.
+- Limites: inconsistência, ressalva, motivo de receber sem o passo e observações, até 1.000 caracteres; pendências e orientações, adendo e cada relato do plantão, até 2.000; clima da ala, até 500.
+
+### 4.10 Relatos do plantão
+
+Espaço para cada agente e coordenador escrever sobre o plantão, sem depender do coordenador.
+
+- Qualquer agente ou coordenador do plantão aberto da unidade escreve quantos relatos quiser, até o passo.
+- Cada relato guarda autor, data e hora do servidor e, se o autor quiser, a ala e o alojamento a que se refere e os socioeducandos envolvidos, escolhidos da relação.
+- O texto mostra o aviso da seção 4.9: o nome entra só pela seleção, nunca escrito.
+- Ninguém edita nem apaga o relato de outra pessoa. O autor corrige o seu escrevendo um relato novo, que aponta o anterior.
+- Os relatos entram no tópico 16, em ordem de hora, com o nome e a função de quem escreveu, na tela e na impressão.
+- Depois do passo, só adendo, como no resto da passagem.
 
 ## 5. Registro central de intercorrências (fase 1)
 
@@ -384,6 +405,8 @@ O comando de dados fictícios apaga os dados fictícios anteriores e cria tudo d
 - Material carga, com quantidade de referência: 6 radiocomunicadores, 6 baterias reserva, 3 carregadores, 2 detectores de metal, 4 algemas, 4 chaves de algema, 4 lanternas, 10 cadeados, 4 luminárias de emergência, 1 gerador, 6 extintores, 2 mangueiras e 30 chaves da unidade.
 - Relação de socioeducandos da Unidade Piloto: 18 nomes de "Adolescente Fictício 01" a "Adolescente Fictício 18", hoje com 3 em A1, 3 em A2, 4 em B1, 3 em B2, 2 em C1 e 3 em C2, como o confere noturno do último plantão. Um deles tem nome social fictício, para testar a exibição. As movimentações dos plantões anteriores batem com isso: uma troca de alojamento da ala C para a B no plantão de 2 dias atrás e um recebimento em C2 no plantão de ontem.
 - Relação da Unidade Fictícia 2: 3 adolescentes fictícios, para testar que uma unidade não vê os nomes da outra.
+- Página do Livro da Unidade Piloto: 21 × 30 cm. A Unidade Fictícia 2 fica sem o tamanho cadastrado, para testar o padrão A4.
+- Dois relatos de agentes em cada uma das 3 passagens anteriores, um deles com um socioeducando escolhido da relação.
 - O comando não cria nenhuma ligação entre os nomes fictícios e os códigos das fichas.
 
 ### 13.2 Fichas (todas na Unidade Piloto)
@@ -427,7 +450,9 @@ Os quatro últimos estão dentro dos 28 dias do mapa de calor. Nenhum caiu nos �
 - Passo, recebo (com a marcação da conferência conjunta), recebo com ressalva, recebo sem o passo, passo atrasado, adendo e senha que conta para o bloqueio, como na seção 4.6.
 - Texto formal do tópico 17 montado sozinho.
 - Permuta: aviso a partir da 4ª no mês para o mesmo servidor.
-- Versão para impressão em A4, com o rodapé da seção 4.8, e cada impressão na auditoria.
+- Versão para impressão como manda a seção 4.8: linha de corte no tamanho do Livro, "Folha X de Y", conferes em tabela por ala e alojamento, quadro para escrever à mão, assinaturas na última folha, marca de versão provisória antes do recebo e cada impressão na auditoria.
+- Relatos do plantão: agente escreve, ninguém edita o relato de outro, e os relatos aparecem no tópico 16 em ordem de hora.
+- Relação, conferes e conferência separados por ala e, dentro dela, por alojamento, com os totais de cada alojamento, de cada ala e da unidade.
 - Registro de intercorrência com o fluxo aberto, classificado e confirmado; nada pode ser apagado; adendos; auditoria; prazos de comunicação; entrada automática no tópico 16.
 - Painel geral atualizando sozinho, com críticos em destaque.
 - Plantão com 3 registros de intercorrência, uma troca de alojamento e nenhum outro dado novo: a passagem abre com os tópicos 9 e 16 preenchidos, os tópicos 1 a 8, 12 e 15 pré-preenchidos, e o coordenador só confere e confirma.
