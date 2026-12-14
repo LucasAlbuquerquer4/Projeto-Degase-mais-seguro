@@ -4,7 +4,7 @@
 
 Sistema web para as unidades de internação do DEGASE/RJ (sistema socioeducativo do Rio de Janeiro). Ele põe em prática, em três fases, o pilar de antecipação da segurança socioeducativa:
 
-1. **Fase 1:** passagem de plantão padronizada nos 17 tópicos do Livro de Ocorrências (Portaria DEGASE 853/2020, Anexo III), mais um tópico novo, "Clima da ala", e registro central de intercorrências feito pelo operador da central de câmeras (DIMON/Hórus) e confirmado pelo coordenador de plantão.
+1. **Fase 1:** passagem de plantão padronizada nos 17 tópicos do Livro de Ocorrências (Portaria DEGASE 853/2020, Anexo III), mais um tópico novo, "Clima da ala", montada a partir da relação de socioeducandos e das movimentações registradas na hora, com a conferência conjunta do Protocolo Operacional Padrão (POP); e registro central de intercorrências feito pelo operador da central de câmeras (DIMON/Hórus) e confirmado pelo coordenador de plantão.
 2. **Fase 2:** checklist de sinais de tensão por ala, com índice de 0 a 100 que só a direção da unidade e a COOSINT veem.
 3. **Fase 3:** índice e protocolo por faixa para o plantão, fichas de convivência por código e sinais automáticos de composição da ala.
 
@@ -28,9 +28,9 @@ O dono do projeto é servidor do DEGASE e **não é programador**. Por isso:
 ## Regras que nunca podem ser quebradas
 
 1. **Só dados fictícios.** Nunca peça, aceite, leia, importe ou armazene dados reais de adolescentes, servidores ou unidades. Se o usuário colar ou apontar dados que pareçam reais (nomes de pessoas, números de processo, CPF, endereço, exportação do SIIAD ou de qualquer banco do DEGASE), pare e avise que isso não pode ser feito aqui. A conexão com dados reais é feita pela TI do DEGASE no servidor oficial, fora do Claude Code (ECA, art. 143; LGPD, arts. 6º, 14 e 46; Código Penal, art. 325).
-2. **Nenhum nome de adolescente no sistema.** Adolescentes aparecem só por código aleatório. A tabela que liga código e nome fica com a equipe técnica, fora do sistema.
+2. **Nome de adolescente só na relação de socioeducandos.** O nome fica só na relação da seção 4.2 do `requisitos.md` e aparece só nas telas e na impressão da passagem da própria unidade, para agente, coordenador e direção. Nunca em fichas, checklist, índice, registro central de intercorrências, painéis, relatórios, exportações, auditoria ou logs. As fichas continuam por código aleatório, sem nenhuma ligação com a relação: a tabela que liga código e nome fica com a equipe técnica, fora do sistema. Nenhuma tela, impressão ou exportação mostra nome e código juntos. Em texto livre, nunca nome: para identificar alguém, o usuário escolhe da relação. No desenvolvimento, só nomes inventados, no formato "Adolescente Fictício 01".
 3. **Nada se apaga.** Registros de intercorrência, passagens de plantão e checklists não podem ser apagados. Depois de confirmados, não podem ser editados: correção entra como adendo, com autor, data e hora.
-4. **Tudo é auditado.** Criação, classificação, confirmação, adendo e consulta de fichas geram registro de auditoria (quem, o quê, quando), que também não pode ser apagado.
+4. **Tudo é auditado.** Criação, classificação, confirmação, adendo, consulta de fichas, movimentações da relação de socioeducandos, correção de nome e impressão da passagem geram registro de auditoria (quem, o quê, quando), só com referências e nunca com nomes. A auditoria também não pode ser apagada.
 5. **O índice mede a ala, nunca uma pessoa.** Não crie nota, ranking, "periculosidade" ou qualquer pontuação individual de adolescente.
 6. **Permissão em tudo.** Toda tela, formulário e endpoint confere perfil e unidade do usuário, como manda a seção 2 do `requisitos.md`. Cada regra de permissão tem teste.
 7. **Segredos fora do código.** Senhas, chaves e endereços de banco ficam em variáveis de ambiente. Nunca faça commit de `.env`, bancos de dados, backups ou exportações.
