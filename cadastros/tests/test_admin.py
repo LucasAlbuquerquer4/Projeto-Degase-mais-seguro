@@ -66,6 +66,7 @@ def _formulario_de_nova_unidade(client):
     campos.update(
         {
             "nome": "Unidade Nova Fictícia",
+            "municipio": "Município Novo Fictício",
             "tipo": TipoDeUnidade.SEMILIBERDADE,
             "capacidade": "10",
             "fase": str(Fase.FASE_1),

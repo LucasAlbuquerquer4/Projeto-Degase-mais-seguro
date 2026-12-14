@@ -127,6 +127,8 @@ def registrar_senha_errada(request, identificacao, *, acao=Acao.ENTRADA_RECUSADA
         motivo = "Identificação não cadastrada"
     elif not usuario.is_active:
         motivo = "Acesso desativado"
+    elif not usuario.tem_acesso:
+        motivo = "Sem acesso ao sistema"
     else:
         motivo = "Senha errada"
     if onde:

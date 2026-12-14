@@ -13,8 +13,11 @@ adolescentes, a B tem 7 e a C tem 5 (18 ao todo). No plantão de anteontem,
 um adolescente passou da ala C para a B; no de ontem, um adolescente foi
 recebido na ala C. Ninguém está fora da unidade.
 
-Os coordenadores se revezam: o coordenador 2 abriu o primeiro plantão, e o
-coordenador da Unidade Piloto recebeu o de ontem e está no de hoje.
+Cada plantão é de uma turma, na ordem da escala de 24 horas, e cada turma
+tem o seu coordenador (seção 13.1): o coordenador 2 (Equipe A) abriu o
+primeiro plantão, o 3 (Equipe B) e o 4 (Equipe C) cuidaram dos seguintes, e
+o coordenador da Unidade Piloto (Equipe D) recebeu o de ontem e está no de
+hoje. A Equipe A é a próxima: o coordenador 2 testa o recebo.
 
 Tudo aqui é inventado (regra 1 do CLAUDE.md). Usado pelo comando
 "dados_ficticios" e pelos testes.
@@ -73,7 +76,7 @@ PASSAGENS_ANTERIORES = [
         "Reforçar a ronda no corredor de serviço durante a noite.",
     ),
     PassagemFicticia(
-        coordenador="coordenador.piloto",
+        coordenador="coordenador3.piloto",
         efetivo_previsto=12,
         efetivo_presente=12,
         confere_matinal=NO_INICIO,
@@ -84,7 +87,7 @@ PASSAGENS_ANTERIORES = [
         "A enfermagem pediu retorno do atendimento das 20h no alojamento B1.",
     ),
     PassagemFicticia(
-        coordenador="coordenador2.piloto",
+        coordenador="coordenador4.piloto",
         efetivo_previsto=12,
         efetivo_presente=10,
         confere_matinal=DEPOIS_DA_TROCA,

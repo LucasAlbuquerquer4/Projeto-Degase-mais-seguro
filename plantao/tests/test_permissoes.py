@@ -26,6 +26,8 @@ VER_O_PLANTAO_DA_PILOTO = {
     "agente.piloto": 200,
     "coordenador.piloto": 200,
     "coordenador2.piloto": 200,
+    "coordenador3.piloto": 200,
+    "coordenador4.piloto": 200,
     "direcao.piloto": 200,
     "tecnica.piloto": 403,
     "central.dimon": 403,
@@ -41,6 +43,8 @@ VER_O_PLANTAO_DA_PILOTO = {
 ABRIR_PLANTAO = {identificacao: 403 for identificacao in TODOS} | {
     "coordenador.piloto": 302,
     "coordenador2.piloto": 302,
+    "coordenador3.piloto": 302,
+    "coordenador4.piloto": 302,
     "coordenador.u2": 200,
 }
 
@@ -96,7 +100,7 @@ def test_abrir_o_plantao_enviando_o_formulario(client, entrar_como, plantao_de_h
     abriu = usuario.unidade is not None and usuario.unidade.plantoes.count() == 1
     if identificacao == "coordenador.u2":
         assert resposta.status_code == 302 and abriu
-    elif identificacao in ("coordenador.piloto", "coordenador2.piloto"):
+    elif ABRIR_PLANTAO[identificacao] == 302:
         assert resposta.status_code == 302
         assert resposta.url == plantao_de_hoje.get_absolute_url()
     else:
@@ -221,25 +225,28 @@ PASSO_NA_PILOTO = {identificacao: 403 for identificacao in TODOS} | {
 }
 
 # Página do recebo do plantão de hoje, ainda sem o passo: quem é o
-# coordenador do plantão volta para ele com um aviso (302).
+# coordenador do plantão volta para ele com um aviso (302). Os outros
+# coordenadores da unidade recebem, escrevendo o motivo.
 RECEBER_NA_PILOTO = {identificacao: 403 for identificacao in TODOS} | {
     "coordenador.piloto": 302,
     "coordenador2.piloto": 200,
+    "coordenador3.piloto": 200,
+    "coordenador4.piloto": 200,
     "coordenador.u2": 404,
 }
 
-# Adendo no plantão de ontem: o coordenador 2 passou e o coordenador da
-# Unidade Piloto recebeu.
+# Adendo no plantão de ontem: o coordenador 4 (Equipe C) passou e o
+# coordenador da Unidade Piloto (Equipe D) recebeu.
 ADENDO_NA_PILOTO = {identificacao: 403 for identificacao in TODOS} | {
     "coordenador.piloto": 302,
-    "coordenador2.piloto": 302,
+    "coordenador4.piloto": 302,
     "coordenador.u2": 404,
 }
 
 # Passo atrasado no plantão de ontem (que teve o passo): quem o passou volta
 # para ele com um aviso; ninguém mais abre.
 PASSO_ATRASADO_NA_PILOTO = {identificacao: 403 for identificacao in TODOS} | {
-    "coordenador2.piloto": 302,
+    "coordenador4.piloto": 302,
     "coordenador.u2": 404,
 }
 
@@ -321,10 +328,11 @@ def test_receber_o_plantao(client, entrar_como, plantao_de_hoje, identificacao):
         "senha": SENHA_DE_DESENVOLVIMENTO,
     }
     resposta = client.post(url, dados)
-    esperado = 302 if identificacao == "coordenador2.piloto" else RECEBER_NA_PILOTO[identificacao]
+    pode_receber = RECEBER_NA_PILOTO[identificacao] == 200
+    esperado = 302 if pode_receber else RECEBER_NA_PILOTO[identificacao]
     assert resposta.status_code == esperado
     recebeu = Plantao.objects.filter(anterior=plantao_de_hoje).exists()
-    assert recebeu == (identificacao == "coordenador2.piloto")
+    assert recebeu == pode_receber
 
 
 @pytest.mark.parametrize("identificacao", TODOS)

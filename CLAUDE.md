@@ -64,19 +64,22 @@ Todos os comandos rodam na pasta do projeto, com o ambiente virtual ativado (a "
 - Preparar o banco de desenvolvimento: `python manage.py migrate`
 - Rodar o sistema: `python manage.py runserver` e abrir http://127.0.0.1:8000 no navegador
 - Rodar os testes: `pytest`
-- Recriar os dados fictícios: `python manage.py dados_ficticios`. Apaga tudo do banco de desenvolvimento e cria de novo (seção 13). Recusa-se a rodar em produção. Por enquanto cria unidades, alas, alojamentos, câmeras, ponto cego, usuários, as passagens confirmadas dos 3 plantões anteriores e o plantão de hoje aberto na Unidade Piloto, com a passagem em branco (seção 13.1).
+- Recriar os dados fictícios: `python manage.py dados_ficticios`. Apaga tudo do banco de desenvolvimento e cria de novo (seção 13). Recusa-se a rodar em produção. Por enquanto cria unidades (com município e, na Unidade Piloto, a página do Livro de 21 × 30 cm), alas, alojamentos, câmeras, ponto cego, turmas, o quadro de servidores, postos de serviço, viatura, material carga, usuários, as passagens confirmadas dos 3 plantões anteriores e o plantão de hoje aberto na Unidade Piloto, com a passagem em branco (seção 13.1).
 - Usuários de teste (criados pelo comando acima; senha de todos, só de desenvolvimento: `Plantao-Ficticio-2027`):
   - `admin.ti`: Administrador (TI)
-  - `agente.piloto`, `coordenador.piloto`, `coordenador2.piloto`, `tecnica.piloto`, `direcao.piloto`: Unidade Piloto Fictícia (fase 3). O plantão de hoje é do `coordenador.piloto`; o `coordenador2.piloto` serve para testar o recebo.
+  - `agente.piloto`, `coordenador.piloto`, `coordenador2.piloto`, `coordenador3.piloto`, `coordenador4.piloto`, `tecnica.piloto`, `direcao.piloto`: Unidade Piloto Fictícia (fase 3). Um coordenador por turma: `coordenador2.piloto` na Equipe A (plantão de 3 dias atrás), `coordenador3.piloto` na Equipe B (2 dias atrás), `coordenador4.piloto` na Equipe C (ontem) e `coordenador.piloto` na Equipe D, com o `agente.piloto` (plantão de hoje). Para testar o recebo, entre com outro coordenador.
   - `central.dimon`: Operador da central (DIMON)
   - `coosint`: COOSINT
   - `estatistica`: Estatística e DINT
-  - `agente.u2`, `coordenador.u2`, `direcao.u2`: Unidade Fictícia 2 (fase 2)
+  - `agente.u2`, `coordenador.u2`, `direcao.u2`: Unidade Fictícia 2 (fase 2). O agente e o coordenador ficam na Equipe Única.
+- Quadro de servidores fictício: cada turma tem 12 servidores, contando os usuários de teste dela. Os outros servidores das turmas (`servidor.a01`, `servidor.a02` e assim por diante: a letra é a da turma, e "u" é a da Equipe Única) e os diaristas `diarista.01` e `diarista.02` estão "sem acesso ao sistema": não têm senha e não conseguem entrar.
 - Criar o primeiro Administrador (TI) num banco novo, sem dados fictícios: `python manage.py createsuperuser`
 - Área de administração (só o Administrador): http://127.0.0.1:8000/administracao/
 - Auditoria (o Administrador vê todas as unidades; a direção, só a sua): http://127.0.0.1:8000/auditoria/
-- Desbloquear a entrada de alguém antes dos 15 minutos: na área de administração, abrir Usuários, marcar a pessoa e escolher a ação "Desbloquear a entrada dos usuários selecionados".
+- Desbloquear a entrada de alguém antes dos 15 minutos: na área de administração, abrir "Usuários e quadro de servidores", marcar a pessoa e escolher a ação "Desbloquear a entrada dos usuários selecionados".
+- Quadro de servidores (seção 3): na área de administração, em "Usuários e quadro de servidores". Cada pessoa é cadastrada uma vez só, com a turma ou como diarista. Quem só entra no quadro fica com o perfil "Sem acesso ao sistema", sem senha. Para dar o acesso depois: escolher o perfil, salvar e usar o botão "Definir senha".
+- Turmas, postos de serviço, viaturas e itens de material carga: na área de administração, cada um na sua lista. Nada se apaga: desmarque "ativa" ou "ativo" para tirar de uso. A unidade fica fixa depois do cadastro.
 - Plantão e passagem (agente, coordenador e direção da unidade): pela página inicial. O coordenador abre o primeiro plantão da unidade em http://127.0.0.1:8000/plantao/abrir/. Os seguintes começam pelo botão "Receber o plantão", na página inicial ou na página do plantão aberto. O coordenador do plantão preenche os tópicos na página do plantão e faz o passo; quem chega confirma o recebo.
-- Escala do plantão de cada unidade (duração em horas e nome do regime): na área de administração, em Unidades.
+- Escala do plantão de cada unidade (duração em horas e nome do regime), município, tamanho da página do Livro de Ocorrências e a opção de imprimir a lista de nomes por alojamento: na área de administração, em Unidades.
 
 Configurações por ambiente ficam em `config/settings/`: `desenvolvimento.py` (padrão do `manage.py`), `teste.py` (usado pelo `pytest`) e `producao.py` (padrão do servidor; exige as variáveis do `.env.example`).

@@ -156,7 +156,7 @@ def test_efetivo_vem_da_conferencia_do_plantao_anterior(client, entrar_como, pla
     assert _valor(html, "fora_da_unidade") == "0"
     assert (
         "Os números vieram da conferência de adolescentes do plantão anterior, salvo por "
-        "Coordenador Fictício 2 da Unidade Piloto em 15/01/2027 às 06:40."
+        "Coordenador Fictício 4 da Unidade Piloto em 15/01/2027 às 06:40."
     ) in html
     assert "Os números só valem depois que você salvar." in html
     # Trazer não é salvar.
@@ -416,7 +416,7 @@ def test_pendencias_do_plantao_anterior_aparecem_no_alto_do_plantao(client, entr
     entrar_como("agente.piloto")
     html = client.get(plantao_de_hoje.get_absolute_url()).content.decode()
     assert "Pendências e orientações do plantão anterior" in html
-    assert "Deixadas por Coordenador Fictício 2 da Unidade Piloto, em 15/01/2027 às 06:45" in html
+    assert "Deixadas por Coordenador Fictício 4 da Unidade Piloto, em 15/01/2027 às 06:45" in html
     assert "confirmar com a equipe técnica o atendimento inicial" in html
 
 

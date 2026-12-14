@@ -21,7 +21,6 @@ from auditoria.models import Acao, RegistroDeAuditoria
 from cadastros import entrada
 from cadastros.ficticios import SENHA_DE_DESENVOLVIMENTO
 from cadastros.models import ControleDeEntrada, Usuario
-from cadastros.perfis import Perfil
 from plantao import acoes
 from plantao.consultas import montar_passagem
 from plantao.models import Adendo, Inconsistencia, Passo, Plantao, TipoDeAdendo, TipoDeInconsistencia
@@ -575,15 +574,12 @@ def test_quem_recebeu_tambem_escreve_adendo(client, entrar_como, plantao_de_hoje
 
 
 def test_outro_coordenador_da_unidade_nao_escreve_adendo(client, ficticios, plantoes):
-    terceiro = Usuario.objects.create_user(
-        "coordenador3.piloto",
-        "Coordenador Fictício 3 da Unidade Piloto",
-        Perfil.COORDENADOR,
-        unidade=ficticios.piloto,
-        password=SENHA,
-    )
-    client.force_login(terceiro)
+    # Ontem, o coordenador 4 passou e o coordenador da Unidade Piloto recebeu.
+    # O coordenador 2 é da unidade, mas não passou nem recebeu.
     ontem = plantoes.anteriores[-1]
+    terceiro = ficticios.usuarios["coordenador2.piloto"]
+    assert terceiro not in (ontem.coordenador, ontem.seguinte.coordenador)
+    client.force_login(terceiro)
     html = _html(client.get(ontem.get_absolute_url()))
     assert "Escrever adendo" not in html
     assert _adendo(client, ontem).status_code == 403
@@ -671,9 +667,9 @@ def test_antes_do_recebo_nao_ha_passo_atrasado(client, entrar_como, plantao_de_h
         acoes.registrar_passo_atrasado(_pedido(plantao_de_hoje.coordenador), plantao_de_hoje, SENHA)
 
 
-def test_com_o_passo_feito_nao_ha_passo_atrasado(client, entrar_como, plantoes):
+def test_com_o_passo_feito_nao_ha_passo_atrasado(client, plantoes):
     ontem = plantoes.anteriores[-1]
-    entrar_como("coordenador2.piloto")
+    client.force_login(ontem.coordenador)
     resposta = client.get(reverse("plantao:passo_atrasado", args=[ontem.pk]), follow=True)
     assert "O passo deste plantão já foi feito antes do recebo." in _html(resposta)
     with pytest.raises(acoes.AcaoRecusada, match="já foi feito"):

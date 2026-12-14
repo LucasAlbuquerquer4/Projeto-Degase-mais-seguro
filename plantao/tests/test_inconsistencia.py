@@ -104,10 +104,10 @@ def test_texto_com_1000_caracteres_e_aceito(client, entrar_como, plantao_de_hoje
 
 
 def test_plantao_passado_nao_aceita_inconsistencia(client, entrar_como, plantoes):
-    # Anteontem, o coordenador da Unidade Piloto passou o plantão (dados fictícios).
+    # Anteontem, o coordenador 3 (Equipe B) passou o plantão (dados fictícios).
     passado = plantoes.anteriores[1]
-    assert passado.coordenador.identificacao_funcional == "coordenador.piloto"
-    entrar_como("coordenador.piloto")
+    assert passado.coordenador.identificacao_funcional == "coordenador3.piloto"
+    entrar_como("coordenador3.piloto")
     html = client.get(passado.get_absolute_url()).content.decode()
     assert "Passado" in html
     assert "Registrar inconsistência" not in html

@@ -7,18 +7,26 @@ Pode ser rodado quantas vezes quiser. Recusa-se a rodar em produção
 
 Uso:  python manage.py dados_ficticios
 
-Por enquanto cria os cadastros, os usuários de teste, os 3 plantões
-anteriores com a passagem confirmada e o plantão de hoje aberto na Unidade
-Piloto (seção 13.1). Registros, fichas e checklists entram nos próximos
-passos.
+Por enquanto cria os cadastros (com turmas, quadro de servidores, postos,
+viatura e material carga), os usuários de teste, os 3 plantões anteriores
+com a passagem confirmada e o plantão de hoje aberto na Unidade Piloto
+(seção 13.1). Registros, fichas e checklists entram nos próximos passos.
 """
 
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Count, Q
 
-from cadastros.ficticios import SENHA_DE_DESENVOLVIMENTO, USUARIOS_DE_TESTE, criar_cadastros_ficticios
+from cadastros.ficticios import (
+    SENHA_DE_DESENVOLVIMENTO,
+    TURMA_DOS_USUARIOS_DE_TESTE,
+    USUARIOS_DE_TESTE,
+    criar_cadastros_ficticios,
+)
+from cadastros.models import Turma, Usuario
+from cadastros.perfis import SEM_ACESSO
 from plantao.ficticios import criar_plantoes_ficticios
 
 AMBIENTES_PERMITIDOS = {"desenvolvimento", "teste"}
@@ -52,8 +60,30 @@ class Command(BaseCommand):
             + ", ".join(str(plantao) for plantao in plantoes.anteriores)
             + "."
         )
+        self._resumo_do_quadro(cadastros)
         self.stdout.write("Usuários de teste (identificação funcional e perfil):")
         for identificacao, _, perfil, unidade in USUARIOS_DE_TESTE:
             onde = f", {unidade}" if unidade else ""
-            self.stdout.write(f"  {identificacao:<20} {perfil.label}{onde}")
+            turma = TURMA_DOS_USUARIOS_DE_TESTE.get(identificacao)
+            na_turma = f", {turma}" if turma else ""
+            self.stdout.write(f"  {identificacao:<20} {perfil.label}{onde}{na_turma}")
         self.stdout.write(f"Senha de todos (só desenvolvimento): {SENHA_DE_DESENVOLVIMENTO}")
+
+    def _resumo_do_quadro(self, cadastros):
+        self.stdout.write("Turmas e servidores ativos de cada uma:")
+        turmas = Turma.objects.select_related("unidade").annotate(
+            ativos=Count("servidores", filter=Q(servidores__is_active=True))
+        )
+        for turma in turmas:
+            self.stdout.write(f"  {turma}: {turma.ativos}")
+        piloto = cadastros.piloto
+        diaristas = Usuario.objects.filter(unidade=piloto, diarista=True).count()
+        sem_acesso = Usuario.objects.filter(perfil=SEM_ACESSO).count()
+        self.stdout.write(
+            f"Na {piloto}: {diaristas} diaristas, {piloto.postos_de_servico.count()} postos, "
+            f"{piloto.viaturas.count()} viatura e {piloto.itens_de_material_carga.count()} itens de "
+            f"material carga. Página do Livro: {piloto.descricao_da_pagina_do_livro()}."
+        )
+        self.stdout.write(
+            f"Servidores do quadro sem acesso ao sistema: {sem_acesso}. Não têm senha e não entram."
+        )

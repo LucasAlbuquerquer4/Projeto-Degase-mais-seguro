@@ -30,6 +30,28 @@ Itens riscados e marcados "Substituído" não valem mais: ficam só como histór
 - A passagem impressa é colada no Livro de Ocorrências e assinada à mão por quem passa e por quem recebe. Por isso, a impressão precisa caber na folha do Livro e trazer os espaços de assinatura do tópico 17 (seção 4.6).
 - ~~O tamanho da folha do Livro ainda vai ser confirmado. A versão 2 diz A4.~~ **Substituído em 14/12/2026** pela versão 2 completada (seções 3, 4.8 e 13.1): cada unidade cadastra o tamanho da página do seu Livro, em centímetros. O sistema imprime em papel A4, com uma linha de corte no tamanho da página menos 1 cm de cada lado. Sem o tamanho cadastrado, vale A4 com margens de 2 cm. Na Unidade Piloto, a página tem 21 × 30 cm.
 
+### Plano depois da versão 2 e passo 6, aprovados em 14/12/2026
+
+- O dono do projeto aprovou o plano em passos pequenos:
+  - 6: cadastros novos;
+  - 7: relação de socioeducandos;
+  - 8: turma no plantão e tópicos 1 e 2 pela relação;
+  - 9: impressão para colar no Livro;
+  - 10: conferes e conferência pela relação;
+  - 11 e 12: movimentações;
+  - 13: relatos do plantão e clima da ala;
+  - 14 a 17: tópicos 4 a 8, 10, 13 e 15;
+  - 18 e 19: registro central, tópico 16 e painel geral;
+  - 20: fechamento da fase 1.
+- Quadro de servidores (seção 3): é o próprio cadastro de usuários, com a opção "Sem acesso ao sistema". Cada pessoa é cadastrada uma vez só. Quem está sem acesso não tem senha e não consegue entrar.
+- Um coordenador de teste por turma (seção 13.1):
+  - turma A: `coordenador2.piloto`, plantão de 3 dias atrás;
+  - turma B: `coordenador3.piloto`, plantão de 2 dias atrás;
+  - turma C: `coordenador4.piloto`, plantão de ontem;
+  - turma D: `coordenador.piloto` e `agente.piloto`, plantão de hoje.
+
+  O coordenador conta entre os 12 servidores da turma, e o efetivo previsto de hoje continua 12.
+
 ### Índice: dividir sempre por 48 (seção 6.3), decidido em 13/12/2026
 
 O índice divide a soma dos pesos dos sinais presentes por 48, a soma dos pesos de todos os sinais da tabela 6.1, em qualquer fase.
@@ -166,4 +188,34 @@ Riscos conhecidos que o dono do projeto decidiu aceitar, com o motivo. Cada um d
 - Adendo: só depois do bloqueio, e só de quem passou ou de quem recebeu. Agente e direção leem os adendos, mas não escrevem.
 - Passo atrasado: só quem saiu sem o passo registra, depois do recebo, uma vez só. A observação é opcional. Ele entra como adendo marcado "Passo atrasado", e a passagem não muda.
 - A auditoria registra cada versão salva, o passo, o recebo, cada adendo, o passo atrasado e cada confirmação recusada, sem o que foi escrito. Ver a passagem não vai para a auditoria.
-- Dados fictícios: entrou o usuário `coordenador2.piloto`, segundo coordenador da Unidade Piloto. Os 3 plantões anteriores têm a passagem confirmada (passo e recebo), com quantidades que batem com as fichas da seção 13.2: hoje, 6 adolescentes na ala A, 7 na B e 5 na C. Os coordenadores se revezam, e o plantão de hoje é do `coordenador.piloto`, com a passagem em branco. Os dados fictícios não geram registros de auditoria, porque ninguém fez nada no sistema. (Atualizado em 14/12/2026: a versão 2, seção 13.1, distribui os plantões fictícios entre as turmas A, B, C e D, com os coordenadores nas suas turmas. Isso muda quando o cadastro de turmas entrar.)
+- Dados fictícios: entrou o usuário `coordenador2.piloto`, segundo coordenador da Unidade Piloto. Os 3 plantões anteriores têm a passagem confirmada (passo e recebo), com quantidades que batem com as fichas da seção 13.2: hoje, 6 adolescentes na ala A, 7 na B e 5 na C. Os coordenadores se revezam, e o plantão de hoje é do `coordenador.piloto`, com a passagem em branco. Os dados fictícios não geram registros de auditoria, porque ninguém fez nada no sistema. (Atualizado em 14/12/2026: a versão 2, seção 13.1, distribui os plantões fictícios entre as turmas A, B, C e D, com os coordenadores nas suas turmas. Isso muda quando o cadastro de turmas entrar. Feito no passo 6, também em 14/12/2026.)
+
+### Passo 6: cadastros novos
+
+- Turmas, postos de serviço, viaturas e itens de material carga: cada unidade tem os seus. O nome (na viatura, a identificação) não se repete na mesma unidade. Nada se apaga: cada um tem o campo "ativa" ou "ativo". A unidade fica fixa depois do cadastro, para os registros antigos continuarem certos.
+- Postos e itens de material aparecem na ordem em que foram cadastrados, que é a ordem da passagem e da lista do POP. As turmas aparecem em ordem de nome. A quantidade de referência de cada item vai de 1 a 999.
+- Quadro de servidores:
+  - cada servidor do quadro está numa turma ativa da sua unidade ou é diarista, nunca os dois;
+  - o diarista precisa do horário de expediente, e só ele tem esse horário;
+  - quem está no quadro precisa do cargo, porque o cargo aparece na passagem;
+  - os perfis sem unidade (central, COOSINT, Estatística e Administrador) não entram no quadro;
+  - direção e equipe técnica podem ficar fora do quadro.
+- Turma desativada não recebe ninguém novo, mas quem já está nela continua lá até o cadastro da pessoa mudar.
+- "Sem acesso ao sistema": o perfil fica em branco e a senha fica desativada. Quatro travas garantem que a pessoa não entra:
+  - o cadastro desativa qualquer senha ao conferir e ao salvar;
+  - o banco de dados recusa uma senha que funcione;
+  - a entrada no sistema só aceita quem tem perfil;
+  - as telas também conferem o perfil.
+
+  A tentativa de entrar recebe a mesma mensagem de senha errada, conta para o bloqueio e vai para a auditoria como "Sem acesso ao sistema".
+- Na área de administração, quem está sem acesso não tem a linha da senha. Para dar o acesso, o Administrador escolhe o perfil e salva. O sistema avisa que falta a senha, definida depois pelo botão "Definir senha". Ao tirar o acesso de alguém, a senha é desativada na hora, e a sessão aberta, se havia, termina.
+- O cadastro de usuários passou a se chamar "Usuários e quadro de servidores", com a coluna e o filtro do quadro. A lista de turmas mostra quantos servidores ativos cada uma tem. A página da turma mostra quem está nela, só para leitura: cada pessoa muda no próprio cadastro.
+- Página do Livro: largura de 12 a 35 cm e altura de 15 a 45 cm, com até uma casa decimal, escrita com vírgula (21,5). Vão as duas medidas ou nenhuma. Os limites pegam erro de digitação, como 210 (milímetros) em vez de 21. A opção "imprimir a lista de nomes por alojamento" vem desmarcada.
+- O município é obrigatório. Ele vai aparecer no cabeçalho da passagem (tópico 1) quando esse tópico for refeito, no passo 8.
+- Dados fictícios:
+  - as turmas Equipe A, B, C e D na Unidade Piloto e a Equipe Única na Unidade 2, com 12 servidores ativos cada, contando os usuários de teste da turma;
+  - 2 diaristas, das 8h às 17h, 6 postos, a viatura "VTR FICTÍCIA 01" e os 13 itens de material carga;
+  - os municípios "Município Fictício" e "Outro Município Fictício".
+
+  Os outros servidores têm identificação como `servidor.a01` e nome como "Servidor Fictício A01", e estão sem acesso ao sistema.
+- Para os testes rodarem mais rápido, os dados fictícios deixam as regras do banco de dados só com o banco, na hora de gravar. Um teste confere todas as regras, uma vez, para todo o quadro fictício.

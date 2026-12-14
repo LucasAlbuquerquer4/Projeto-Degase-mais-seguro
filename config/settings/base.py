@@ -84,6 +84,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "cadastros.Usuario"
 
+# Só entra quem tem perfil: quem está no quadro de servidores sem acesso ao
+# sistema nunca entra (cadastros/autenticacao.py).
+AUTHENTICATION_BACKENDS = ["cadastros.autenticacao.SoQuemTemPerfil"]
+
 LOGIN_URL = "entrar"
 LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "entrar"
